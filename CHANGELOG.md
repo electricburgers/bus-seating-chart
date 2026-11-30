@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.66.0] - 2026-11-30
+
+### Changed
+- The empty Stops tab now says to add a stop number in the Students list or in the phone seat sheet, since the Students list is on another tab on a phone.
+
 ## [0.65.0] - 2026-11-30
 
 ### Added
