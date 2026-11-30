@@ -68,3 +68,26 @@ test('split rejects a student who is alone, unknown or has no stop', () => {
   assert.throws(() => S.split(students, 'e'));
   assert.throws(() => S.split(students, 'zzz'));
 });
+
+test('join moves a student into an existing stop and closes the gap they leave behind', () => {
+  const list = [
+    { id: 'a', name: 'A', stop: '3' }, { id: 'b', name: 'B', stop: '3' },
+    { id: 'c', name: 'C', stop: '4' }, { id: 'd', name: 'D', stop: '5' }, { id: 'e', name: 'E', stop: '6' }
+  ];
+  const next = S.join(list, 'c', '6');
+  assert.deepStrictEqual(next.map((s) => s.stop), ['3', '3', '5', '4', '5']);
+  assert.strictEqual(list[2].stop, '4');
+});
+
+test('join keeps the old stop when others still ride from it, and ignores the same stop', () => {
+  const list = [{ id: 'a', name: 'A', stop: '3' }, { id: 'b', name: 'B', stop: '3' }, { id: 'c', name: 'C', stop: '4' }];
+  assert.deepStrictEqual(S.join(list, 'a', '4').map((s) => s.stop), ['4', '3', '4']);
+  assert.strictEqual(S.join(list, 'a', '3'), list);
+});
+
+test('join stops closing at the first gap and rejects unknown stops', () => {
+  const list = [{ id: 'a', name: 'A', stop: '1' }, { id: 'b', name: 'B', stop: '3' }, { id: 'c', name: 'C', stop: '5' }];
+  assert.deepStrictEqual(S.join(list, 'a', '5').map((s) => s.stop), ['5', '3', '5']);
+  assert.throws(() => S.join(list, 'a', '9'));
+  assert.throws(() => S.join(list, 'zzz', '3'));
+});

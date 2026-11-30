@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.68.0] - 2026-11-30
+
+### Added
+- In the Stops list, a "Move a student to another stop" picker puts a student into an existing stop. If that was the only student at their old stop, the numbered stops after it close the gap by one (5 becomes 4), stopping at the first gap.
+
 ## [0.67.0] - 2026-11-30
 
 ### Added
