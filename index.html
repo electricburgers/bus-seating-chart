@@ -201,6 +201,13 @@
           <li><span class="legend-swatch sw-ok" aria-hidden="true"></span> While dragging: green is an empty seat that works, amber is a seat that would trigger a warning, blue is a swap.</li>
         </ul>
       </details>
+      <div id="zoom-bar" class="zoom-bar" role="group" aria-label="Chart zoom">
+        <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+        <button id="zoom-reset" type="button" title="Back to 100%" aria-label="Reset zoom to 100 percent">100%</button>
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="zoom-fit" type="button" title="Shrink the chart to fit the screen width">Fit width</button>
+        <span class="hint zoom-hint">Pinch, or double-tap the chart background.</span>
+      </div>
       <div id="views" class="views"></div>
 
       <section class="changelog">
@@ -262,6 +269,7 @@
   <script src="js/exporter.js"></script>
   <script src="js/nameFit.js"></script>
   <script src="js/studentFilter.js"></script>
+  <script src="js/chartZoom.js"></script>
   <script src="js/stopShape.js"></script>
   <script src="js/stops.js"></script>
   <script src="js/stopList.js"></script>

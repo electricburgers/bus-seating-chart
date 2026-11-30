@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.65.0] - 2026-11-30
+
+### Added
+- Zoom and pan for the bus chart. Pinch with two fingers (or pinch or Ctrl+scroll on a trackpad), use the minus, plus, 100% and Fit width buttons above the chart, or double-tap the chart background to toggle between fit width and 100%. The zoom keeps the spot under your fingers still. One-finger scrolling and tap-to-place are unchanged. The zoom is for viewing only: it does not change exports or the PDF view.
+
 ## [0.64.0] - 2026-11-30
 
 ### Changed
