@@ -25,6 +25,7 @@
   var autosaveOk = true;
   var swapMode = false, swapFrom = null;
   var sheetSeat = null;
+  var tab = 'bus'; // narrow screens show one section at a time: bus, students or stops
   var routeOpen = !(chart.routeName || chart.routeNumber || chart.driver); // phone: start folded once a route is filled in
   var theme = Store.loadTheme(storage());
   // Look settings a bus template remembers: key -> function(value) that applies and saves it. Filled in below.
@@ -67,7 +68,16 @@
     el.className = 'status' + (isError ? ' error' : '');
   }
   function guard(fn) {
-    try { fn(); } catch (e) { notify(e.message.replace(/^\w+: /, ''), true); }
+    try { fn(); } catch (e) { buzz([30, 40, 30]); notify(e.message.replace(/^\w+: /, ''), true); }
+  }
+  // Short vibration for pick up, put down, a warning or a refused move. Only Android browsers have it (iPhone Safari does not),
+  // and it stays quiet for people who asked their device for reduced motion.
+  function buzz(pattern) {
+    try {
+      if (!root.navigator || !root.navigator.vibrate) return;
+      if (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      root.navigator.vibrate(pattern);
+    } catch (e) { /* vibration is a nicety, never an error */ }
   }
   function save() {
     var r = Store.saveAutosave(storage(), chart);
@@ -224,7 +234,29 @@
     // The Bus layout box lives on the page, so it follows undo, loads and every other chart change.
     if (popover) popover.render();
     updateRouteSummary();
+    updateTabCounts();
     if (sheetSeat) renderSeatSheet();
+  }
+
+  // ---- narrow screens: Bus, Students and Stops are tabs instead of one long scroll ----
+
+  function tabsActive() { return !!(root.matchMedia && root.matchMedia('(max-width: 800px)').matches); }
+  function setTab(next, focus) {
+    tab = next;
+    document.body.setAttribute('data-tab', tab);
+    Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'), function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    var bar = $('tabbar');
+    if (tabsActive() && root.scrollY > bar.offsetTop) root.scrollTo(0, bar.offsetTop);
+  }
+  function updateTabCounts() {
+    $('tab-students-count').textContent = '(' + activeStudents().length + ')';
+    var stops = B.stops.groups(chart.students).length;
+    $('tab-stops-count').textContent = stops ? '(' + stops + ')' : '';
   }
 
   // ---- phone header: route details fold into one line ----
@@ -732,6 +764,7 @@
       chart.roster = Roster.moveOrSwap(chart.roster, chart.layout, from, seatId);
       swapFrom = null;
       commit();
+      buzz(18);
       notify(b !== undefined ? 'Swapped ' + studentName(a) + ' and ' + studentName(b) + '.' : 'Moved ' + studentName(a) + ' to ' + Exp.formatSeat(seatId, chart.layout) + '.');
     });
   }
@@ -758,7 +791,33 @@
       el.classList.add(bad ? 'drop-warn' : occ !== undefined ? 'drop-swap' : 'drop-ok');
     });
   }
+  // Drop preview: while a student hovers a seat, show who ends up there. Empty seat: just the student. Occupied: the student
+  // with a note on what happens to the person already there.
+  // One tap for a clean placement, a double tap when the new seat raises a needs warning.
+  function buzzPlaced(studentId) {
+    var warn = Needs.getWarnings(chart.roster, needsById(), chart.features)[studentId];
+    buzz(warn && warn.length ? [20, 50, 20] : 18);
+  }
+  function clearGhosts() {
+    Array.prototype.forEach.call(document.querySelectorAll('.drop-ghost'), function (n) { n.remove(); });
+  }
+  function showGhost(studentId, target) {
+    clearGhosts();
+    if (!studentId || !target || !target.classList.contains('seat')) return;
+    var seatId = target.getAttribute('data-seat-id'), people = byId(), st = people[studentId];
+    if (!st || chart.roster[seatId] === studentId) return;
+    var occ = chart.roster[seatId], here = Roster.seatOf(chart.roster, studentId), note = '';
+    if (occ !== undefined && people[occ]) {
+      note = here !== undefined ? 'Swaps with ' + people[occ].name : people[occ].name + ' goes back to the list';
+    }
+    target.appendChild(UI.h('div', { 'class': 'drop-ghost', 'aria-hidden': 'true' }, [
+      UI.h('span', { 'class': 'ghost-name', text: st.name }),
+      note ? UI.h('span', { 'class': 'ghost-note', text: note }) : null
+    ]));
+  }
+
   function clearFits() {
+    clearGhosts();
     document.body.classList.remove('is-moving');
     Array.prototype.forEach.call(document.querySelectorAll('.drop-ok, .drop-warn, .drop-swap'), function (n) {
       n.classList.remove('drop-ok', 'drop-warn', 'drop-swap');
@@ -799,14 +858,29 @@
     $('route-notes').addEventListener('input', function (e) { chart.notes = e.target.value; save(); });
     $('prepared-by').addEventListener('input', function (e) { chart.preparedBy = e.target.value; save(); });
 
+    $('tabbar').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-tab]');
+      if (b) setTab(b.getAttribute('data-tab'));
+    });
+    $('tabbar').addEventListener('keydown', function (e) {
+      var order = ['bus', 'students', 'stops'], i = order.indexOf(tab);
+      if (e.key === 'ArrowRight') setTab(order[(i + 1) % 3], true);
+      else if (e.key === 'ArrowLeft') setTab(order[(i + 2) % 3], true);
+      else return;
+      e.preventDefault();
+    });
+    setTab('bus');
+
     $('route-toggle').addEventListener('click', function () { routeOpen = !routeOpen; updateRouteSummary(); });
 
     var dd = B.dragdrop.attach(document, {
       onMessage: function (m) { notify(m); },
       onTapSeat: function (seatId) { if (!isPhone()) return false; openSeatSheet(seatId); return true; },
+      onPick: function () { buzz(12); if (tabsActive() && tab !== 'bus') setTab('bus'); },
+      onHover: showGhost,
       onLift: showFits, onRelease: clearFits, isPaused: function () { return swapMode; },
-      onDropSeat: function (studentId, seatId) { guard(function () { chart.roster = Roster.place(chart.roster, chart.layout, studentId, seatId); commit(); }); },
-      onDropPool: function (studentId) { chart.roster = Roster.unassign(chart.roster, studentId); commit(); }
+      onDropSeat: function (studentId, seatId) { guard(function () { chart.roster = Roster.place(chart.roster, chart.layout, studentId, seatId); commit(); buzzPlaced(studentId); }); },
+      onDropPool: function (studentId) { chart.roster = Roster.unassign(chart.roster, studentId); commit(); buzz(12); }
     });
 
     $('seat-sheet-backdrop').addEventListener('click', function () { closeSeatSheet(true); });
@@ -815,7 +889,7 @@
       if (place) {
         var seatId = sheetSeat;
         closeSeatSheet(false);
-        guard(function () { chart.roster = Roster.place(chart.roster, chart.layout, place.getAttribute('data-sheet-place'), seatId); commit(); });
+        guard(function () { var who = place.getAttribute('data-sheet-place'); chart.roster = Roster.place(chart.roster, chart.layout, who, seatId); commit(); buzzPlaced(who); });
         return;
       }
       var act = e.target.closest && e.target.closest('button[data-sheet-action]');
@@ -838,6 +912,7 @@
       var label = B.stops.groups(chart.students)[from].stop;
       chart.students = B.stops.move(chart.students, from, to);
       commit();
+      buzz(12);
       notify('Moved stop ' + label + ' to position ' + (to + 1) + ' of ' + count + '.');
     }
     B.stopList.attach($('stops-list'), moveStop);

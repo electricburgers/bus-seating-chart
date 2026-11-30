@@ -3,9 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.62.0', added: [ 'On narrower screens, Bus, Students and Stops are tabs at the top instead of one long page.', 'Dragging a student over a seat previews who will sit there, and whether it swaps.', 'Phones that support it buzz when you pick up, put down, get a warning or a refused move.' ], changed: [] },
     { version: '0.61.0', added: [ 'On a phone, tapping a seat opens a bottom sheet to edit that student and seat (stop number, needs, car seat, harness, move, send back to the list). Tapping an empty seat lets you pick an unseated student.' ], changed: [ 'On a phone the route fields fold into a one-line summary you can tap to expand.' ] },
     { version: '0.60.0', added: [ 'A Stops list lets you reorder stops by dragging, with arrows, or by typing a position. Everyone at a stop moves together and stop numbers update automatically.' ], changed: [] },
-    { version: '0.59.0', added: [], changed: [ 'Empty seats no longer show an "Empty" label.' ] },
   ];
 
 

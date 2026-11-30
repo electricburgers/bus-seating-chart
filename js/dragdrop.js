@@ -8,11 +8,19 @@
   //   isPaused()           true while another click mode (swap mode) owns clicks,
   //   onTapSeat(seatId, studentId)  optional: a tap on a seat while nothing is picked up. Return true to handle it
   //                        (the phone seat sheet) instead of the default tap-to-pick-up. studentId is undefined for an empty seat }
+  //   onPick(studentId)    a student was picked up by tap or keyboard (not by drag), so the app can switch to the bus view,
+  //   onHover(studentId, seatEl)  the student being moved is over a seat or the list (seatEl), or nothing (null), for a drop preview.
   // Returns { pick(studentId) } so other UI can start a move the same way a tap would.
   function attach(doc, handlers) {
     var dragging = null;
     function lift(id) { if (handlers.onLift) handlers.onLift(id); }
     function release() { if (handlers.onRelease) handlers.onRelease(); }
+    var hovered = null;
+    function hover(id, target) {
+      if (target === hovered) return;
+      hovered = target;
+      if (handlers.onHover) handlers.onHover(target ? id : null, target);
+    }
     function paused() { return !!(handlers.isPaused && handlers.isPaused()); }
 
     doc.addEventListener('dragstart', function (e) {
@@ -27,6 +35,7 @@
 
     doc.addEventListener('dragend', function () {
       dragging = null;
+      hover(null, null);
       clearHover(doc);
       release();
       Array.prototype.forEach.call(doc.querySelectorAll('.dragging'), function (n) { n.classList.remove('dragging'); });
@@ -40,6 +49,7 @@
       e.dataTransfer.dropEffect = 'move';
       clearHover(doc);
       target.classList.add('drop-hover');
+      hover(dragging, target);
     });
 
     // Keyboard alternative: Enter/Space on a student picks them up, Enter/Space on a seat
@@ -65,13 +75,15 @@
       picked = chip.getAttribute('data-student-id');
       mark();
       lift(picked);
+      if (handlers.onPick) handlers.onPick(picked);
       updateBar(nameOf(chip));
       say('Picked up ' + nameOf(chip) + '. Move to a seat or the student list and press Enter (or tap a seat). Escape cancels.');
     }
-    function cancel() { picked = null; mark(); updateBar(); release(); say('Move cancelled.'); }
+    function cancel() { picked = null; hover(null, null); mark(); updateBar(); release(); say('Move cancelled.'); }
     function putDown(target) {
       var id = picked, seatId = target.getAttribute('data-seat-id');
       picked = null;
+      hover(null, null);
       updateBar();
       release();
       if (seatId) handlers.onDropSeat(id, seatId); else handlers.onDropPool(id);
@@ -134,6 +146,11 @@
       });
     }
     doc.addEventListener('focusin', mark);
+    // A mouse or trackpad on a tablet or laptop hovers while a student is picked up. Touch has no hover, so it only gets the outlines.
+    doc.addEventListener('mouseover', function (e) {
+      if (picked === null) return;
+      hover(picked, dropTarget(e.target));
+    });
 
     doc.addEventListener('drop', function (e) {
       var target = dropTarget(e.target);
@@ -141,6 +158,7 @@
       e.preventDefault();
       var id = dragging;
       dragging = null;
+      hover(null, null);
       clearHover(doc);
       release();
       var seatId = target.getAttribute('data-seat-id');
