@@ -402,6 +402,15 @@
             return h('li', {}, [h('button', { type: 'button', 'data-stop-split': id, 'aria-label': 'Give ' + nm + ' their own stop after stop ' + g.stop, text: nm })]);
           }))
         ]) : null,
+        groups.length > 1 ? h('details', { 'class': 'stop-split' }, [
+          h('summary', { text: 'Move a student to another stop', title: 'Put a student into a stop that already exists' }),
+          h('ul', { 'class': 'stop-split-list' }, g.ids.map(function (id) {
+            var nm = byId[id].nickname || byId[id].name;
+            var sel = h('select', { 'data-stop-join': id, 'aria-label': 'Move ' + nm + ' to stop' }, [h('option', { value: '', text: 'Move to\u2026' })].concat(
+              groups.filter(function (o) { return o.stop !== g.stop; }).map(function (o) { return h('option', { value: o.stop, text: 'Stop ' + o.stop }); })));
+            return h('li', { 'class': 'stop-join-row' }, [h('span', { text: nm }), sel]);
+          }))
+        ]) : null,
         h('span', { 'class': 'stop-controls' }, [
           h('button', { type: 'button', 'data-stop-move': String(i), 'data-to': String(i - 1), disabled: i === 0, 'aria-label': 'Move stop ' + g.stop + ' up', text: '\u25B2' }),
           h('button', { type: 'button', 'data-stop-move': String(i), 'data-to': String(i + 1), disabled: i === groups.length - 1, 'aria-label': 'Move stop ' + g.stop + ' down', text: '\u25BC' }),

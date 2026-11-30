@@ -992,6 +992,19 @@
       if (again) again.focus();
     });
     $('stops-list').addEventListener('change', function (e) {
+      var joinId = e.target.getAttribute && e.target.getAttribute('data-stop-join');
+      if (joinId) {
+        if (!e.target.value) return;
+        var mover = chart.students.filter(function (s) { return s.id === joinId; })[0], was = mover.stop;
+        try {
+          chart.students = B.stops.join(chart.students, joinId, e.target.value);
+          commit();
+          buzz(12);
+          var now = chart.students.filter(function (s) { return s.id === joinId; })[0].stop;
+          notify((mover.nickname || mover.name) + ' moved from stop ' + was + ' to stop ' + now + '.');
+        } catch (err) { notify(err.message.replace(/^stops: /, '')); render(); }
+        return;
+      }
       var pos = e.target.getAttribute && e.target.getAttribute('data-stop-pos');
       if (pos === null || pos === undefined) return;
       moveStop(parseInt(pos, 10), parseInt(e.target.value, 10) - 1);

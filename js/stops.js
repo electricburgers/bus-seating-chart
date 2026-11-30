@@ -74,7 +74,36 @@
     });
   }
 
-  var api = { groups: groups, move: move, split: split, compareLabels: compareLabels };
+  // Move one student into another existing stop. When that empties their old stop, the plain numbered stops after it
+  // close the gap by one (5 becomes 4, 6 becomes 5), stopping at the first gap. Returns a new students array;
+  // the same array when the student is already at that stop. Throws when the student or the target stop does not exist.
+  function join(students, studentId, targetLabel) {
+    var student = students.filter(function (s) { return s.id === studentId; })[0];
+    if (!student || student.removed || !student.stop) throw new Error('stops: student has no stop');
+    var g = groups(students);
+    var from = -1, to = -1;
+    g.forEach(function (grp, i) { if (grp.stop === student.stop) from = i; if (grp.stop === targetLabel) to = i; });
+    if (to < 0) throw new Error('stops: no such stop');
+    if (from === to) return students;
+    var shift = {};
+    if (g[from].ids.length === 1 && /^\d+$/.test(g[from].stop)) {
+      var expected = parseInt(g[from].stop, 10) + 1;
+      for (var i = from + 1; i < g.length; i++) {
+        if (!/^\d+$/.test(g[i].stop)) continue;
+        if (parseInt(g[i].stop, 10) !== expected) break;
+        shift[g[i].stop] = String(expected - 1);
+        expected++;
+      }
+    }
+    var dest = shift[targetLabel] !== undefined ? shift[targetLabel] : targetLabel;
+    return students.map(function (s) {
+      if (s.id === studentId) return Object.assign({}, s, { stop: dest });
+      if (!s.removed && s.stop && shift[s.stop] !== undefined) return Object.assign({}, s, { stop: shift[s.stop] });
+      return s;
+    });
+  }
+
+  var api = { groups: groups, move: move, split: split, join: join, compareLabels: compareLabels };
   root.BusApp = root.BusApp || {};
   root.BusApp.stops = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

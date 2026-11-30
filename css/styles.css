@@ -359,6 +359,8 @@ body.is-moving .pool { border-color: var(--line2); }
 .stop-split summary { cursor: pointer; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
 .stop-split-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .stop-split-list button { min-height: 36px; padding: 0 10px; }
+.stop-join-row { display: flex; align-items: center; gap: 6px; }
+.stop-join-row select { min-height: 36px; }
 .stop-controls { display: flex; align-items: center; gap: 4px; }
 .stop-controls button { min-width: 36px; min-height: 36px; padding: 0; }
 .stop-pos { width: 3.2em; min-height: 36px; text-align: center; }

@@ -3,9 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.68.0', added: [ 'In Stops, move a student into another existing stop. If their old stop is left empty, later stops close the gap.' ], changed: [] },
     { version: '0.67.0', added: [ 'In Stops, give a student their own stop: they get the next number and later stops shift up to make room.' ], changed: [] },
     { version: '0.66.0', added: [], changed: [ 'The empty Stops tab now tells you where to add a stop number on a phone.' ] },
-    { version: '0.65.0', added: [ 'Zoom and pan the bus chart: pinch, use the minus, plus and Fit width buttons above the chart, or double-tap the chart background. Exports are not affected.' ], changed: [] },
   ];
 
 
