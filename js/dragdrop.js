@@ -5,7 +5,10 @@
   // handlers: { onDropSeat(studentId, seatId), onDropPool(studentId), onMessage(text),
   //   onLift(studentId)    a student starts moving (drag or tap-pick), so the app can show where they fit,
   //   onRelease()          the move ended or was cancelled,
-  //   isPaused()           true while another click mode (swap mode) owns clicks }
+  //   isPaused()           true while another click mode (swap mode) owns clicks,
+  //   onTapSeat(seatId, studentId)  optional: a tap on a seat while nothing is picked up. Return true to handle it
+  //                        (the phone seat sheet) instead of the default tap-to-pick-up. studentId is undefined for an empty seat }
+  // Returns { pick(studentId) } so other UI can start a move the same way a tap would.
   function attach(doc, handlers) {
     var dragging = null;
     function lift(id) { if (handlers.onLift) handlers.onLift(id); }
@@ -112,7 +115,12 @@
       var chip = t.closest('[data-student-id][draggable="true"]');
       var target = dropTarget(t);
       var inPool = target && target.hasAttribute('data-pool');
-      if (picked === null) { if (chip) pickUp(chip); return; }
+      if (picked === null) {
+        var seatEl = (chip || t).closest('.seat[data-drop="true"]');
+        if (seatEl && handlers.onTapSeat && handlers.onTapSeat(seatEl.getAttribute('data-seat-id'), chip ? chip.getAttribute('data-student-id') : undefined)) return;
+        if (chip) pickUp(chip);
+        return;
+      }
       if (chip && chip.getAttribute('data-student-id') === picked) { cancel(); return; }
       if (chip && inPool) { pickUp(chip); return; }
       if (target) putDown(target);
@@ -138,6 +146,14 @@
       var seatId = target.getAttribute('data-seat-id');
       if (seatId) handlers.onDropSeat(id, seatId); else handlers.onDropPool(id);
     });
+
+    return {
+      pick: function (studentId) {
+        var chip = doc.querySelector('.seat [data-student-id="' + studentId + '"][draggable="true"]');
+        if (chip) pickUp(chip);
+        return !!chip;
+      }
+    };
   }
 
   function dropTarget(node) {

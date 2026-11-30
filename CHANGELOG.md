@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.61.0] - 2026-11-30
+
+### Added
+- Phone seat sheet. On screens up to 600px wide, tapping a seat opens a bottom sheet with the student's preferred name, stop number, needs, and the seat's car seat and harness toggles, plus Move to another seat and Back to list. Tapping an empty seat lists the unseated students to place there. Close with the X, the backdrop or Escape.
+
+### Changed
+- On phones the route fields (name, number, run, driver, aide, your name, date, notes) fold into a one-line summary such as "Route 12 · AM · Garcia". Tap it to expand. It starts folded once a route is filled in.
+
 ## [0.60.0] - 2026-11-30
 
 ### Added
