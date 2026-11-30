@@ -448,3 +448,42 @@ body { overflow-x: clip; }
   .side-panel button { min-height: 44px; }
   .side-panel input[type=checkbox] { width: 20px; height: 20px; }
 }
+
+/* Phones and tablets: notches, rounded corners and the home bar (safe areas), dynamic viewport height, and no zoom-on-focus.
+   viewport-fit=cover in index.html lets the page reach the screen edges, so these keep content out from under the cutouts.
+   env() is 0 on a desktop browser, so none of this changes the desktop layout. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, summary, select, .seat, .chip { touch-action: manipulation; }
+.app-header { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.status { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.layout { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.tabbar { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+.pick-bar { left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+.popover { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+.seat-sheet { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+@media (max-width: 600px) {
+  .app-header { padding-top: max(8px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .status { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .layout { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .popover { left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); }
+}
+/* 100vh includes the browser toolbar on phones, so tall panels ran under it. dvh follows the toolbar as it shows and hides. */
+@supports (height: 100dvh) {
+  .popover { max-height: calc(100dvh - 24px); }
+  .pool { max-height: 60dvh; }
+  .size-grid { max-height: calc(100dvh - 120px); }
+  .sheet-list { max-height: 40dvh; }
+  @media (max-width: 600px) {
+    .popover { max-height: calc(100dvh - 16px); }
+    .pool { max-height: 32dvh; }
+    .stops-list { max-height: 50dvh; }
+  }
+  @media (min-width: 801px) and (max-width: 1400px) and (orientation: landscape) {
+    .side-panel .stops-list { max-height: 30dvh; }
+    .side-panel .pool { max-height: none; }
+  }
+}
+/* iOS zooms the page when you focus a field with text smaller than 16px. Keep touch devices at 16px so it never does. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea { font-size: 16px; }
+}
