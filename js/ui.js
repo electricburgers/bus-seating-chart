@@ -395,6 +395,13 @@
           h('strong', { text: names.length + (names.length === 1 ? ' student' : ' students') }),
           h('span', { 'class': 'stop-names', text: names.join(', ') })
         ]),
+        g.ids.length > 1 ? h('details', { 'class': 'stop-split' }, [
+          h('summary', { text: 'Give a student their own stop', title: 'Pick a student to move to a new stop right after this one' }),
+          h('ul', { 'class': 'stop-split-list' }, g.ids.map(function (id) {
+            var nm = byId[id].nickname || byId[id].name;
+            return h('li', {}, [h('button', { type: 'button', 'data-stop-split': id, 'aria-label': 'Give ' + nm + ' their own stop after stop ' + g.stop, text: nm })]);
+          }))
+        ]) : null,
         h('span', { 'class': 'stop-controls' }, [
           h('button', { type: 'button', 'data-stop-move': String(i), 'data-to': String(i - 1), disabled: i === 0, 'aria-label': 'Move stop ' + g.stop + ' up', text: '\u25B2' }),
           h('button', { type: 'button', 'data-stop-move': String(i), 'data-to': String(i + 1), disabled: i === groups.length - 1, 'aria-label': 'Move stop ' + g.stop + ' down', text: '\u25BC' }),

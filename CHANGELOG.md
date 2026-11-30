@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.67.0] - 2026-11-30
+
+### Added
+- In the Stops list, a stop shared by several students has a "Give a student their own stop" picker. The chosen student gets the next stop number and the stops after it shift up by one as needed (4 becomes 5, 5 becomes 6), stopping at the first gap. Labels like 4A are left alone.
+
 ## [0.66.0] - 2026-11-30
 
 ### Changed

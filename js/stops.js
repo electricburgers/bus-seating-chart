@@ -45,7 +45,36 @@
     });
   }
 
-  var api = { groups: groups, move: move, compareLabels: compareLabels };
+  // Give one student a stop of their own, right after the stop they ride from now. Plain numbered stops after it
+  // shift up by one, but only as far as needed: 4 becomes 5, 5 becomes 6, and the cascade ends at the first gap.
+  // Labels like "4A" are left alone. Returns a new students array; throws when the student cannot be split off.
+  function split(students, studentId) {
+    var student = students.filter(function (s) { return s.id === studentId; })[0];
+    if (!student || student.removed || !student.stop) throw new Error('stops: student has no stop');
+    var g = groups(students);
+    var at = -1;
+    g.forEach(function (grp, i) { if (grp.stop === student.stop) at = i; });
+    if (g[at].ids.length < 2) throw new Error('stops: student is already alone at their stop');
+    var base = parseInt(student.stop, 10);
+    if (isNaN(base)) throw new Error('stops: stop is not numbered');
+    var taken = base + 1, bumps = {};
+    for (var i = at + 1; i < g.length; i++) {
+      if (!/^\d+$/.test(g[i].stop)) continue;
+      var n = parseInt(g[i].stop, 10);
+      if (n < taken) continue;
+      if (n > taken) break;
+      taken = n + 1;
+      bumps[g[i].stop] = String(taken);
+    }
+    if (taken > 999) throw new Error('stops: no room for another stop number');
+    return students.map(function (s) {
+      if (s.id === studentId) return Object.assign({}, s, { stop: String(base + 1) });
+      if (!s.removed && s.stop && bumps[s.stop] !== undefined) return Object.assign({}, s, { stop: bumps[s.stop] });
+      return s;
+    });
+  }
+
+  var api = { groups: groups, move: move, split: split, compareLabels: compareLabels };
   root.BusApp = root.BusApp || {};
   root.BusApp.stops = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

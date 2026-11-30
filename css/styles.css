@@ -355,6 +355,10 @@ body.is-moving .pool { border-color: var(--line2); }
 .stop-label { min-width: 2.2em; padding: 2px 6px; text-align: center; font-weight: 700; color: #fff; background: #000; border-radius: 6px; }
 .stop-people { display: flex; flex-direction: column; min-width: 0; font-size: 13px; }
 .stop-names { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stop-split { grid-column: 1 / -1; font-size: 13px; }
+.stop-split summary { cursor: pointer; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+.stop-split-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.stop-split-list button { min-height: 36px; padding: 0 10px; }
 .stop-controls { display: flex; align-items: center; gap: 4px; }
 .stop-controls button { min-width: 36px; min-height: 36px; padding: 0; }
 .stop-pos { width: 3.2em; min-height: 36px; text-align: center; }
