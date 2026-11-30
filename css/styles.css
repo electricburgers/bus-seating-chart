@@ -427,3 +427,24 @@ body.sheet-open { overflow: hidden; }
 .ghost-note { font-size: 11px; color: var(--muted2); line-height: 1.15; }
 /* overflow-x: hidden on body would make it a scroll container and stop the sticky tab bar from sticking. clip hides the overflow without that. */
 body { overflow-x: clip; }
+
+/* Student list search and Unseated only chip */
+.pool-filter { display: flex; gap: 6px; align-items: center; margin: 8px 0 4px; }
+.student-search { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 4px 8px; font-size: 14px; color: var(--text); background: var(--seat); border: 1px solid var(--line2); border-radius: 18px; }
+.chip-toggle { flex: 0 0 auto; min-height: 36px; padding: 4px 12px; border-radius: 18px; white-space: nowrap; }
+.chip-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (pointer: coarse) { .student-search, .chip-toggle { min-height: 44px; } .student-search { font-size: 16px; } }
+
+/* Landscape tablets and small laptops: the student list and stops stay on screen beside the chart.
+   The side panel sticks to the top and scrolls on its own, while the chart scrolls with the page. */
+@media (min-width: 801px) and (max-width: 1400px) and (orientation: landscape) {
+  .layout { grid-template-columns: minmax(300px, 340px) minmax(0, 1fr); }
+  .side-panel { position: sticky; top: 8px; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+  .side-panel .pool { max-height: none; overflow: visible; }
+  .side-panel .stops-list { max-height: 30vh; }
+}
+@media (min-width: 801px) and (max-width: 1400px) and (orientation: landscape) and (pointer: coarse) {
+  .side-panel summary { min-height: 44px; display: flex; align-items: center; }
+  .side-panel button { min-height: 44px; }
+  .side-panel input[type=checkbox] { width: 20px; height: 20px; }
+}

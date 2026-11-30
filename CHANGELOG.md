@@ -17,6 +17,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.63.0] - 2026-11-30
+
+### Added
+- Search box and an Unseated only chip above the student list. The search matches name, preferred name, school and stop number, and every word must match. A note shows how many of the students are listed, and Escape clears the search.
+- Landscape tablet layout (801 to 1400px wide, landscape). The student list and Stops stay on screen beside the bus chart: the side panel sticks to the top and scrolls on its own while the chart scrolls with the page. Touch controls in the panel get 44px targets.
+
 ## [0.62.0] - 2026-11-30
 
 ### Added

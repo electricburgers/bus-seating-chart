@@ -25,6 +25,7 @@
   var autosaveOk = true;
   var swapMode = false, swapFrom = null;
   var sheetSeat = null;
+  var studentFilter = { query: '', unseatedOnly: false }; // list search and chip; not saved with the chart
   var tab = 'bus'; // narrow screens show one section at a time: bus, students or stops
   var routeOpen = !(chart.routeName || chart.routeNumber || chart.driver); // phone: start folded once a route is filled in
   var theme = Store.loadTheme(storage());
@@ -201,7 +202,11 @@
 
     var pool = $('pool');
     pool.textContent = '';
-    UI.renderPool(chart, Needs.getWarnings(chart.roster, needsById(), chart.features)).forEach(function (li) { pool.appendChild(li); });
+    UI.renderPool(chart, Needs.getWarnings(chart.roster, needsById(), chart.features), studentFilter).forEach(function (li) { pool.appendChild(li); });
+    var note = $('filter-note'), shown = pool.querySelectorAll('.pool-item').length;
+    note.hidden = !B.studentFilter.isActive(studentFilter);
+    note.textContent = 'Showing ' + shown + ' of ' + activeStudents().length + ' students.';
+    $('filter-unseated').setAttribute('aria-pressed', studentFilter.unseatedOnly ? 'true' : 'false');
 
     var stopsEl = $('stops-list'), stopCards = UI.renderStops(chart.students);
     stopsEl.textContent = '';
@@ -857,6 +862,12 @@
     $('aide-name').addEventListener('input', function (e) { chart.aide = e.target.value; save(); });
     $('route-notes').addEventListener('input', function (e) { chart.notes = e.target.value; save(); });
     $('prepared-by').addEventListener('input', function (e) { chart.preparedBy = e.target.value; save(); });
+
+    $('student-search').addEventListener('input', function (e) { studentFilter.query = e.target.value; render(); });
+    $('student-search').addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && e.target.value) { e.target.value = ''; studentFilter.query = ''; render(); e.stopPropagation(); }
+    });
+    $('filter-unseated').addEventListener('click', function () { studentFilter.unseatedOnly = !studentFilter.unseatedOnly; render(); });
 
     $('tabbar').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-tab]');
