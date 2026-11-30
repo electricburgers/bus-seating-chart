@@ -302,13 +302,16 @@
     { key: 'harnessAttachment', label: 'Harness' }, { key: 'wheelchair', label: 'Wheelchair' }
   ];
 
-  function renderPool(chart, warnings) {
+  // filter (optional) is { query, unseatedOnly }; see js/studentFilter.js.
+  function renderPool(chart, warnings, filter) {
     var R = lib('roster'), E = lib('exporter');
     var seatIdx = R.seatIndex(chart.roster);
-    var list = chart.students.filter(function (s) { return !s.removed; }).sort(function (a, b) {
+    var all = chart.students.filter(function (s) { return !s.removed; });
+    var list = lib('studentFilter').filter(all, seatIdx, filter).sort(function (a, b) {
       var sa = seatIdx[a.id] !== undefined, sb = seatIdx[b.id] !== undefined;
       return sa === sb ? a.name.localeCompare(b.name) : (sa ? 1 : -1);
     });
+    if (all.length && !list.length) return [h('li', { 'class': 'empty', text: 'No students match. Clear the search or turn off Unseated only.' })];
     if (!list.length) return [h('li', { 'class': 'empty', text: 'No students yet. Open "Import CSV" above and paste or choose a file.' })];
     return list.map(function (s) {
       var seatId = seatIdx[s.id];
