@@ -26,6 +26,7 @@
   var swapMode = false, swapFrom = null;
   var sheetSeat = null;
   var studentFilter = { query: '', unseatedOnly: false }; // list search and chip; not saved with the chart
+  var chartZoom = 1; // zoom of the bus chart on the page (not saved, not used by exports)
   var tab = 'bus'; // narrow screens show one section at a time: bus, students or stops
   var routeOpen = !(chart.routeName || chart.routeNumber || chart.driver); // phone: start folded once a route is filled in
   var theme = Store.loadTheme(storage());
@@ -240,7 +241,38 @@
     if (popover) popover.render();
     updateRouteSummary();
     updateTabCounts();
+    $('zoom-bar').hidden = view === 'pdf';
     if (sheetSeat) renderSeatSheet();
+  }
+
+  // ---- zoom and pan of the bus chart ----
+
+  // Keeps the spot under the fingers (or the middle of the chart) in place while the zoom changes.
+  function setChartZoom(z, clientX, clientY) {
+    var Z = B.chartZoom, views = $('views');
+    z = Math.round(Z.clamp(z) * 100) / 100;
+    if (z === chartZoom) return;
+    var ratio = z / chartZoom, rect = views.getBoundingClientRect();
+    var px = clientX === undefined ? views.clientWidth / 2 : clientX - rect.left;
+    var py = clientY === undefined ? 0 : Math.max(0, clientY - rect.top);
+    chartZoom = z;
+    views.style.setProperty('--bus-zoom', String(z));
+    views.scrollLeft = Z.scrollAfter(views.scrollLeft, px, ratio);
+    if (py > 0 && root.scrollBy) root.scrollBy(0, py * (ratio - 1));
+    $('zoom-reset').textContent = Math.round(z * 100) + '%';
+  }
+  // Zoom that makes the whole chart row fit the width of the page. Measured at 100% so the answer does not depend on the current zoom.
+  function fitChartZoom() {
+    var views = $('views'), keep = chartZoom;
+    views.style.setProperty('--bus-zoom', '1');
+    var natural = views.scrollWidth, avail = views.clientWidth;
+    views.style.setProperty('--bus-zoom', String(keep));
+    return B.chartZoom.fitZoom(avail, natural);
+  }
+  function fitChart() { setChartZoom(fitChartZoom()); $('views').scrollLeft = 0; }
+  function toggleChartFit(x, y) {
+    var fit = fitChartZoom();
+    if (Math.abs(chartZoom - fit) < 0.03) setChartZoom(1, x, y); else { setChartZoom(fit, x, y); $('views').scrollLeft = 0; }
   }
 
   // ---- narrow screens: Bus, Students and Stops are tabs instead of one long scroll ----
@@ -868,6 +900,16 @@
       if (e.key === 'Escape' && e.target.value) { e.target.value = ''; studentFilter.query = ''; render(); e.stopPropagation(); }
     });
     $('filter-unseated').addEventListener('click', function () { studentFilter.unseatedOnly = !studentFilter.unseatedOnly; render(); });
+
+    B.chartZoom.attach($('views'), {
+      getZoom: function () { return chartZoom; },
+      setZoom: setChartZoom,
+      onToggle: toggleChartFit
+    });
+    $('zoom-in').addEventListener('click', function () { setChartZoom(B.chartZoom.step(chartZoom, 1)); });
+    $('zoom-out').addEventListener('click', function () { setChartZoom(B.chartZoom.step(chartZoom, -1)); });
+    $('zoom-reset').addEventListener('click', function () { setChartZoom(1); });
+    $('zoom-fit').addEventListener('click', fitChart);
 
     $('tabbar').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-tab]');

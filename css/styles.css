@@ -487,3 +487,14 @@ button, summary, select, .seat, .chip { touch-action: manipulation; }
 @media (pointer: coarse) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea { font-size: 16px; }
 }
+
+/* Bus chart zoom and pan. zoom changes the layout size, so the chart scrolls naturally when it grows. The PDF view is left alone. */
+.views:not(.pdf) .bus { zoom: var(--bus-zoom, 1); }
+.views { touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+.zoom-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.zoom-bar[hidden] { display: none; }
+.zoom-bar button { min-width: 40px; }
+#zoom-reset { min-width: 64px; font-variant-numeric: tabular-nums; }
+.zoom-hint { margin-left: 4px; }
+@media (pointer: coarse) { .zoom-bar button { min-height: 44px; min-width: 44px; } }
+@media (hover: hover) and (pointer: fine) { .zoom-hint { display: none; } }

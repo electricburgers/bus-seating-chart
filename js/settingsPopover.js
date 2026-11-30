@@ -3,9 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.65.0', added: [ 'Zoom and pan the bus chart: pinch, use the minus, plus and Fit width buttons above the chart, or double-tap the chart background. Exports are not affected.' ], changed: [] },
     { version: '0.64.0', added: [], changed: [ 'Phones with a notch or home bar keep controls clear of them, and tall panels no longer run under the browser toolbar.', 'iPhones no longer zoom the page when you tap into a text field.', 'Quick taps on seats and buttons no longer trigger double-tap zoom.' ] },
     { version: '0.63.0', added: [ 'Search the student list by name, school or stop, and tap Unseated only to see who still needs a seat.', 'On a landscape tablet the student list and Stops stay beside the bus chart and scroll on their own.' ], changed: [] },
-    { version: '0.62.0', added: [ 'On narrower screens, Bus, Students and Stops are tabs at the top instead of one long page.', 'Dragging a student over a seat previews who will sit there, and whether it swaps.', 'Phones that support it buzz when you pick up, put down, get a warning or a refused move.' ], changed: [] },
   ];
 
 
