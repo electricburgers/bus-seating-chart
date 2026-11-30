@@ -191,6 +191,12 @@
     pool.textContent = '';
     UI.renderPool(chart, Needs.getWarnings(chart.roster, needsById(), chart.features)).forEach(function (li) { pool.appendChild(li); });
 
+    var stopsEl = $('stops-list'), stopCards = UI.renderStops(chart.students);
+    stopsEl.textContent = '';
+    stopCards.forEach(function (li) { stopsEl.appendChild(li); });
+    $('stops-empty').hidden = stopCards.length > 0;
+    $('stop-count').textContent = stopCards.length ? '(' + stopCards.length + ')' : '';
+
     var fromSel = $('school-from'), picked = fromSel.value;
     fromSel.textContent = '';
     Schools.listSchools(chart.students).forEach(function (sc) {
@@ -737,6 +743,33 @@
       onLift: showFits, onRelease: clearFits, isPaused: function () { return swapMode; },
       onDropSeat: function (studentId, seatId) { guard(function () { chart.roster = Roster.place(chart.roster, chart.layout, studentId, seatId); commit(); }); },
       onDropPool: function (studentId) { chart.roster = Roster.unassign(chart.roster, studentId); commit(); }
+    });
+
+    // Reorder stops: everyone at the moved stop gets the label of its new position (see js/stops.js).
+    function moveStop(from, to) {
+      var count = B.stops.groups(chart.students).length;
+      to = Math.max(0, Math.min(count - 1, to));
+      if (isNaN(from) || isNaN(to) || from === to) { render(); return; }
+      var label = B.stops.groups(chart.students)[from].stop;
+      chart.students = B.stops.move(chart.students, from, to);
+      commit();
+      notify('Moved stop ' + label + ' to position ' + (to + 1) + ' of ' + count + '.');
+    }
+    B.stopList.attach($('stops-list'), moveStop);
+    $('stops-list').addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('button[data-stop-move]');
+      if (!btn || btn.disabled) return;
+      var from = parseInt(btn.getAttribute('data-stop-move'), 10), to = parseInt(btn.getAttribute('data-to'), 10);
+      moveStop(from, to);
+      // The list is redrawn, so put focus back on the same arrow of the moved stop.
+      var again = document.querySelector('#stops-list button[data-stop-move="' + to + '"][data-to="' + (to + (to - from)) + '"]')
+        || document.querySelector('#stops-list button[data-stop-move="' + to + '"]:not(:disabled)');
+      if (again) again.focus();
+    });
+    $('stops-list').addEventListener('change', function (e) {
+      var pos = e.target.getAttribute && e.target.getAttribute('data-stop-pos');
+      if (pos === null || pos === undefined) return;
+      moveStop(parseInt(pos, 10), parseInt(e.target.value, 10) - 1);
     });
 
     document.addEventListener('click', function (e) {

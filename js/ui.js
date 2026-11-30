@@ -331,6 +331,31 @@
     });
   }
 
+  // One card per stop, in route order: drag handle, stop number, who gets on, up/down arrows and a position box.
+  // app.js handles the clicks (data-stop-move) and the drag (js/stopList.js reads data-stop-index).
+  function renderStops(students) {
+    var groups = lib('stops').groups(students);
+    var byId = {};
+    students.forEach(function (s) { byId[s.id] = s; });
+    return groups.map(function (g, i) {
+      var names = g.ids.map(function (id) { return byId[id].nickname || byId[id].name; });
+      var label = 'Stop ' + g.stop + ', position ' + (i + 1) + ' of ' + groups.length;
+      return h('li', { 'class': 'stop-card', 'data-stop-index': String(i), 'aria-label': label }, [
+        h('span', { 'class': 'stop-handle', 'data-stop-handle': String(i), 'aria-hidden': 'true', title: 'Drag to reorder', text: '\u2807' }),
+        h('span', { 'class': 'stop-label', text: g.stop }),
+        h('span', { 'class': 'stop-people' }, [
+          h('strong', { text: names.length + (names.length === 1 ? ' student' : ' students') }),
+          h('span', { 'class': 'stop-names', text: names.join(', ') })
+        ]),
+        h('span', { 'class': 'stop-controls' }, [
+          h('button', { type: 'button', 'data-stop-move': String(i), 'data-to': String(i - 1), disabled: i === 0, 'aria-label': 'Move stop ' + g.stop + ' up', text: '\u25B2' }),
+          h('button', { type: 'button', 'data-stop-move': String(i), 'data-to': String(i + 1), disabled: i === groups.length - 1, 'aria-label': 'Move stop ' + g.stop + ' down', text: '\u25BC' }),
+          h('input', { type: 'number', 'class': 'stop-pos', min: '1', max: String(groups.length), step: '1', value: String(i + 1), 'data-stop-pos': String(i), 'aria-label': 'Position of stop ' + g.stop })
+        ])
+      ]);
+    });
+  }
+
   function renderChangeLog(rows, tableRows) {
     if (!rows.length) return h('p', { 'class': 'hint', text: 'No changes since the baseline.' });
     var body = h('tbody');
@@ -350,7 +375,7 @@
     ]);
   }
 
-  var api = { stopShapeEl: stopShapeEl, currentStopShape: currentStopShape, schoolStyle: schoolStyle, setRearTop: setRearTop, h: h, fitSeatNames: fitSeatNames, renderBus: renderBus, renderPool: renderPool, renderChangeLog: renderChangeLog, FEATURE_BUTTONS: FEATURE_BUTTONS };
+  var api = { stopShapeEl: stopShapeEl, currentStopShape: currentStopShape, schoolStyle: schoolStyle, setRearTop: setRearTop, h: h, fitSeatNames: fitSeatNames, renderBus: renderBus, renderPool: renderPool, renderStops: renderStops, renderChangeLog: renderChangeLog, FEATURE_BUTTONS: FEATURE_BUTTONS };
   root.BusApp = root.BusApp || {};
   root.BusApp.ui = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
