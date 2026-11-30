@@ -372,3 +372,38 @@ body.is-moving .pool { border-color: var(--line2); }
   .stop-controls { grid-column: 1 / -1; justify-content: flex-end; }
   .stops-list { max-height: 50vh; }
 }
+
+/* Phone header: route details fold into a one-line summary */
+.route-toggle { display: none; }
+@media (max-width: 600px) {
+  .route-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; text-align: left; font-size: 14px; font-weight: 600; }
+  .route-summary { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .route-chevron { flex: 0 0 auto; color: var(--muted); }
+  .route-fields:not(.open) { display: none; }
+}
+
+/* Phone seat sheet: a bottom sheet for the tapped seat (opened by js/app.js on screens up to 600px wide) */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.4); }
+.sheet-backdrop[hidden], .seat-sheet[hidden] { display: none; }
+.seat-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 80vh; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--panel); color: var(--text); border-top: 2px solid var(--accent); border-radius: 14px 14px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.3); animation: sheet-up .18s ease-out; }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+body.sheet-open { overflow: hidden; }
+.sheet-grip { width: 40px; height: 4px; margin: 0 auto 8px; border-radius: 2px; background: var(--line2); }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sheet-title { margin: 0; font-size: 20px; outline: none; }
+.sheet-sub { color: var(--muted); font-size: 13px; }
+.sheet-close { min-width: 44px; min-height: 44px; padding: 0; font-size: 26px; line-height: 1; }
+.sheet-fields { display: grid; grid-template-columns: 1fr 96px; gap: 10px; margin: 10px 0; }
+.sheet-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.sheet-field input { min-height: 44px; padding: 6px 8px; font-size: 16px; font-weight: 400; color: var(--text); background: var(--seat); border: 1px solid var(--line2); border-radius: 6px; }
+.sheet-checks { display: flex; flex-direction: column; margin: 6px 0; }
+.sheet-checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.sheet-checks input { width: 22px; height: 22px; }
+.sheet-features { display: flex; gap: 8px; margin: 8px 0; }
+.sheet-features button { flex: 1; min-height: 44px; }
+.sheet-features button.on { background: #1f5fbf; color: #fff; border-color: #1f5fbf; }
+.sheet-list { display: grid; gap: 6px; max-height: 40vh; overflow-y: auto; margin: 8px 0; }
+.sheet-list button { min-height: 44px; text-align: left; }
+.sheet-actions { display: flex; gap: 8px; margin-top: 12px; }
+.sheet-actions button { flex: 1; min-height: 48px; font-weight: 600; }
+.sheet-actions button.primary { background: #1f5fbf; color: #fff; border-color: #1f5fbf; }

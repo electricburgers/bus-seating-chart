@@ -331,6 +331,51 @@
     });
   }
 
+  // Contents of the phone seat sheet. c = { seatId, seatLabel, student (or null), isWheelchair, features, unseated, warning }.
+  // The fields reuse the data-nickname, data-stop, data-need and data-feature hooks, so app.js's existing change and
+  // click handlers save them. Buttons use data-sheet-action (move, pool, close) and data-sheet-place (student id).
+  function renderSeatSheet(c) {
+    var st = c.student, kids = [];
+    kids.push(h('div', { 'class': 'sheet-grip', 'aria-hidden': 'true' }));
+    kids.push(h('div', { 'class': 'sheet-head' }, [
+      h('div', {}, [
+        h('h2', { 'class': 'sheet-title', tabindex: '-1', text: st ? st.name : 'Empty seat' }),
+        h('div', { 'class': 'sheet-sub', text: c.seatLabel + (st && st.school ? ' · ' + st.school : '') })
+      ]),
+      h('button', { type: 'button', 'class': 'sheet-close', 'data-sheet-action': 'close', 'aria-label': 'Close', text: '\u00D7' })
+    ]));
+    if (c.warning) kids.push(h('p', { 'class': 'warn-note', text: c.warning }));
+    if (st) {
+      kids.push(h('div', { 'class': 'sheet-fields' }, [
+        h('label', { 'class': 'sheet-field' }, ['Preferred name', h('input', { type: 'text', 'data-nickname': st.id, value: st.nickname || '', placeholder: 'Nickname', autocomplete: 'off' })]),
+        h('label', { 'class': 'sheet-field' }, ['Stop number', h('input', { type: 'text', maxlength: '3', inputmode: 'numeric', 'data-stop': st.id, value: st.stop || '', placeholder: '#', autocomplete: 'off' })])
+      ]));
+      kids.push(h('div', { 'class': 'sheet-checks' }, NEED_LABELS.map(function (n) {
+        return h('label', {}, [h('input', { type: 'checkbox', 'data-need': n.key, 'data-student-id': st.id, checked: !!(st.needs && st.needs[n.key]) }), ' ' + n.label]);
+      })));
+    } else if (!c.isWheelchair || c.unseated.length) {
+      kids.push(h('p', { 'class': 'hint', text: c.unseated.length ? 'Tap a student to put them in this seat.' : 'Everyone is seated.' }));
+      if (c.unseated.length) {
+        kids.push(h('div', { 'class': 'sheet-list' }, c.unseated.map(function (u) {
+          return h('button', { type: 'button', 'data-sheet-place': u.id, text: u.name + (u.school ? ' (' + u.school + ')' : '') });
+        })));
+      }
+    }
+    if (!c.isWheelchair) {
+      kids.push(h('div', { 'class': 'sheet-features' }, FEATURE_BUTTONS.map(function (f) {
+        var on = !!c.features[f.key];
+        return h('button', { type: 'button', 'class': 'sheet-feature' + (on ? ' on' : ''), 'data-seat-id': c.seatId, 'data-feature': f.key, 'aria-pressed': on ? 'true' : 'false', text: f.short + ' ' + f.label });
+      })));
+    }
+    if (st) {
+      kids.push(h('div', { 'class': 'sheet-actions' }, [
+        h('button', { type: 'button', 'class': 'primary', 'data-sheet-action': 'move', text: 'Move to another seat' }),
+        h('button', { type: 'button', 'data-sheet-action': 'pool', text: 'Back to list' })
+      ]));
+    }
+    return kids;
+  }
+
   // One card per stop, in route order: drag handle, stop number, who gets on, up/down arrows and a position box.
   // app.js handles the clicks (data-stop-move) and the drag (js/stopList.js reads data-stop-index).
   function renderStops(students) {
@@ -375,7 +420,7 @@
     ]);
   }
 
-  var api = { stopShapeEl: stopShapeEl, currentStopShape: currentStopShape, schoolStyle: schoolStyle, setRearTop: setRearTop, h: h, fitSeatNames: fitSeatNames, renderBus: renderBus, renderPool: renderPool, renderStops: renderStops, renderChangeLog: renderChangeLog, FEATURE_BUTTONS: FEATURE_BUTTONS };
+  var api = { stopShapeEl: stopShapeEl, currentStopShape: currentStopShape, schoolStyle: schoolStyle, setRearTop: setRearTop, h: h, fitSeatNames: fitSeatNames, renderBus: renderBus, renderPool: renderPool, renderSeatSheet: renderSeatSheet, renderStops: renderStops, renderChangeLog: renderChangeLog, FEATURE_BUTTONS: FEATURE_BUTTONS };
   root.BusApp = root.BusApp || {};
   root.BusApp.ui = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

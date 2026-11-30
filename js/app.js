@@ -24,6 +24,8 @@
   var hist = History.create(Store.serialize(chart));
   var autosaveOk = true;
   var swapMode = false, swapFrom = null;
+  var sheetSeat = null;
+  var routeOpen = !(chart.routeName || chart.routeNumber || chart.driver); // phone: start folded once a route is filled in
   var theme = Store.loadTheme(storage());
   // Look settings a bus template remembers: key -> function(value) that applies and saves it. Filled in below.
   var viewApply = {};
@@ -221,6 +223,65 @@
     $('baseline-note').textContent = chart.baseline ? changes.length + ' change' + (changes.length === 1 ? '' : 's') + ' since baseline' : 'No baseline set';
     // The Bus layout box lives on the page, so it follows undo, loads and every other chart change.
     if (popover) popover.render();
+    updateRouteSummary();
+    if (sheetSeat) renderSeatSheet();
+  }
+
+  // ---- phone header: route details fold into one line ----
+
+  function updateRouteSummary() {
+    var parts = [chart.routeName, chart.routeNumber ? '#' + chart.routeNumber : '', chart.shift, chart.driver].filter(function (p) { return p && String(p).trim(); });
+    var btn = $('route-toggle');
+    btn.textContent = '';
+    btn.appendChild(UI.h('span', { 'class': 'route-summary', text: parts.length ? parts.join(' \u00B7 ') : 'Route details (tap to add)' }));
+    btn.appendChild(UI.h('span', { 'class': 'route-chevron', 'aria-hidden': 'true', text: routeOpen ? '\u25B4' : '\u25BE' }));
+    btn.setAttribute('aria-expanded', routeOpen ? 'true' : 'false');
+    $('route-fields').classList.toggle('open', routeOpen);
+  }
+
+  // ---- phone seat sheet: tap a seat on a phone to edit that seat and student in one place ----
+
+  function isPhone() { return !!(root.matchMedia && root.matchMedia('(max-width: 600px)').matches); }
+  function openSeatSheet(seatId) {
+    sheetSeat = seatId;
+    renderSeatSheet();
+    var sheet = $('seat-sheet');
+    var title = sheet.querySelector('.sheet-title');
+    if (title) title.focus();
+  }
+  function closeSeatSheet(restoreFocus) {
+    var seatId = sheetSeat;
+    sheetSeat = null;
+    $('seat-sheet').hidden = true;
+    $('seat-sheet-backdrop').hidden = true;
+    document.body.classList.remove('sheet-open');
+    if (restoreFocus && seatId) {
+      var seat = document.querySelector('.seat[data-seat-id="' + seatId + '"]');
+      if (seat && seat.focus) seat.focus();
+    }
+  }
+  function renderSeatSheet() {
+    var sheet = $('seat-sheet');
+    var spot = Layout.getSeats(chart.layout).concat(Layout.getWheelchairSpots(chart.layout)).some(function (x) { return x.id === sheetSeat; });
+    if (!spot || view !== 'after') { closeSeatSheet(false); return; }
+    var people = byId(), studentId = chart.roster[sheetSeat];
+    var student = studentId !== undefined ? people[studentId] : null;
+    var warn = student ? (Needs.getWarnings(chart.roster, needsById(), chart.features)[student.id] || []) : [];
+    var unseated = Roster.unseated(chart.roster, activeStudents().map(function (x) { return x.id; })).map(function (id) { return people[id]; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    // Keep what the person is typing in if a redraw lands while a field is focused.
+    var focused = document.activeElement && sheet.contains(document.activeElement) ? document.activeElement : null;
+    if (focused && /^(INPUT|TEXTAREA)$/.test(focused.tagName) && focused.type !== 'checkbox') return;
+    var scroll = sheet.scrollTop;
+    sheet.textContent = '';
+    UI.renderSeatSheet({
+      seatId: sheetSeat, seatLabel: Exp.formatSeat(sheetSeat, chart.layout), student: student, isWheelchair: Roster.isWheelchairSpot(sheetSeat),
+      features: chart.features[sheetSeat] || {}, unseated: unseated, warning: warn.length ? warn.map(Needs.describe).join('; ') : ''
+    }).forEach(function (n) { sheet.appendChild(n); });
+    sheet.scrollTop = scroll;
+    sheet.hidden = false;
+    $('seat-sheet-backdrop').hidden = false;
+    document.body.classList.add('sheet-open');
   }
 
   // ---- layout changes ----
@@ -730,19 +791,43 @@
   function wire() {
     syncHeaderInputs();
     $('export-date').value = today();
-    $('route-name').addEventListener('input', function (e) { chart.routeName = e.target.value; save(); });
-    $('route-number').addEventListener('input', function (e) { chart.routeNumber = e.target.value; save(); });
-    $('route-shift').addEventListener('change', function (e) { chart.shift = e.target.value; save(); });
-    $('driver-name').addEventListener('input', function (e) { chart.driver = e.target.value; save(); });
+    $('route-name').addEventListener('input', function (e) { chart.routeName = e.target.value; save(); updateRouteSummary(); });
+    $('route-number').addEventListener('input', function (e) { chart.routeNumber = e.target.value; save(); updateRouteSummary(); });
+    $('route-shift').addEventListener('change', function (e) { chart.shift = e.target.value; save(); updateRouteSummary(); });
+    $('driver-name').addEventListener('input', function (e) { chart.driver = e.target.value; save(); updateRouteSummary(); });
     $('aide-name').addEventListener('input', function (e) { chart.aide = e.target.value; save(); });
     $('route-notes').addEventListener('input', function (e) { chart.notes = e.target.value; save(); });
     $('prepared-by').addEventListener('input', function (e) { chart.preparedBy = e.target.value; save(); });
 
-    B.dragdrop.attach(document, {
+    $('route-toggle').addEventListener('click', function () { routeOpen = !routeOpen; updateRouteSummary(); });
+
+    var dd = B.dragdrop.attach(document, {
       onMessage: function (m) { notify(m); },
+      onTapSeat: function (seatId) { if (!isPhone()) return false; openSeatSheet(seatId); return true; },
       onLift: showFits, onRelease: clearFits, isPaused: function () { return swapMode; },
       onDropSeat: function (studentId, seatId) { guard(function () { chart.roster = Roster.place(chart.roster, chart.layout, studentId, seatId); commit(); }); },
       onDropPool: function (studentId) { chart.roster = Roster.unassign(chart.roster, studentId); commit(); }
+    });
+
+    $('seat-sheet-backdrop').addEventListener('click', function () { closeSeatSheet(true); });
+    $('seat-sheet').addEventListener('click', function (e) {
+      var place = e.target.closest && e.target.closest('button[data-sheet-place]');
+      if (place) {
+        var seatId = sheetSeat;
+        closeSeatSheet(false);
+        guard(function () { chart.roster = Roster.place(chart.roster, chart.layout, place.getAttribute('data-sheet-place'), seatId); commit(); });
+        return;
+      }
+      var act = e.target.closest && e.target.closest('button[data-sheet-action]');
+      if (!act) return;
+      var what = act.getAttribute('data-sheet-action'), studentId = chart.roster[sheetSeat];
+      if (what === 'close') { closeSeatSheet(true); return; }
+      closeSeatSheet(false);
+      if (what === 'move' && studentId !== undefined) dd.pick(studentId);
+      if (what === 'pool' && studentId !== undefined) { chart.roster = Roster.unassign(chart.roster, studentId); commit(); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sheetSeat) { e.preventDefault(); closeSeatSheet(true); }
     });
 
     // Reorder stops: everyone at the moved stop gets the label of its new position (see js/stops.js).
