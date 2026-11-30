@@ -970,6 +970,18 @@
     }
     B.stopList.attach($('stops-list'), moveStop);
     $('stops-list').addEventListener('click', function (e) {
+      var sp = e.target.closest && e.target.closest('button[data-stop-split]');
+      if (sp) {
+        var id = sp.getAttribute('data-stop-split'), who = chart.students.filter(function (s) { return s.id === id; })[0];
+        try {
+          var before = who.stop;
+          chart.students = B.stops.split(chart.students, id);
+          commit();
+          buzz(12);
+          notify((who.nickname || who.name) + ' now has their own stop, ' + chart.students.filter(function (s) { return s.id === id; })[0].stop + '. Stops after stop ' + before + ' moved up as needed.');
+        } catch (err) { notify(err.message.replace(/^stops: /, '')); }
+        return;
+      }
       var btn = e.target.closest && e.target.closest('button[data-stop-move]');
       if (!btn || btn.disabled) return;
       var from = parseInt(btn.getAttribute('data-stop-move'), 10), to = parseInt(btn.getAttribute('data-to'), 10);

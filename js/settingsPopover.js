@@ -3,9 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.67.0', added: [ 'In Stops, give a student their own stop: they get the next number and later stops shift up to make room.' ], changed: [] },
     { version: '0.66.0', added: [], changed: [ 'The empty Stops tab now tells you where to add a stop number on a phone.' ] },
     { version: '0.65.0', added: [ 'Zoom and pan the bus chart: pinch, use the minus, plus and Fit width buttons above the chart, or double-tap the chart background. Exports are not affected.' ], changed: [] },
-    { version: '0.64.0', added: [], changed: [ 'Phones with a notch or home bar keep controls clear of them, and tall panels no longer run under the browser toolbar.', 'iPhones no longer zoom the page when you tap into a text field.', 'Quick taps on seats and buttons no longer trigger double-tap zoom.' ] },
   ];
 
 

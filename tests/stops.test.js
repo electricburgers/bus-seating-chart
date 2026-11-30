@@ -44,3 +44,27 @@ test('move rejects positions that do not exist', () => {
   assert.throws(() => S.move(students, 0, 3));
   assert.throws(() => S.move(students, -1, 0));
 });
+
+test('split gives the student the next number and shifts later stops up', () => {
+  const list = [
+    { id: 'a', name: 'A', stop: '3' }, { id: 'b', name: 'B', stop: '3' },
+    { id: 'c', name: 'C', stop: '4' }, { id: 'd', name: 'D', stop: '4' }, { id: 'e', name: 'E', stop: '5' }
+  ];
+  const next = S.split(list, 'b');
+  assert.deepStrictEqual(next.map((s) => s.stop), ['3', '4', '5', '5', '6']);
+  assert.strictEqual(list[1].stop, '3');
+});
+
+test('split stops shifting at the first gap and leaves labels like 4A alone', () => {
+  const list = [
+    { id: 'a', name: 'A', stop: '3' }, { id: 'b', name: 'B', stop: '3' },
+    { id: 'c', name: 'C', stop: '4' }, { id: 'd', name: 'D', stop: '4A' }, { id: 'e', name: 'E', stop: '9' }
+  ];
+  assert.deepStrictEqual(S.split(list, 'a').map((s) => s.stop), ['4', '3', '5', '4A', '9']);
+});
+
+test('split rejects a student who is alone, unknown or has no stop', () => {
+  assert.throws(() => S.split(students, 'a'));
+  assert.throws(() => S.split(students, 'e'));
+  assert.throws(() => S.split(students, 'zzz'));
+});
