@@ -407,3 +407,23 @@ body.sheet-open { overflow: hidden; }
 .sheet-actions { display: flex; gap: 8px; margin-top: 12px; }
 .sheet-actions button { flex: 1; min-height: 48px; font-weight: 600; }
 .sheet-actions button.primary { background: #1f5fbf; color: #fff; border-color: #1f5fbf; }
+
+/* Narrow screens (800px and under): Bus, Students and Stops are tabs */
+.tabbar { display: none; }
+@media (max-width: 800px) {
+  .tabbar { display: flex; position: sticky; top: 0; z-index: 25; gap: 4px; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  .tabbar button { flex: 1 1 0; min-height: 44px; font-size: 15px; font-weight: 600; border-radius: 8px; }
+  .tabbar button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab-count { font-weight: 400; opacity: .85; }
+  body[data-tab="bus"] .side-panel { display: none; }
+  body[data-tab="students"] .main-panel, body[data-tab="stops"] .main-panel { display: none; }
+  body[data-tab="students"] .stops-box, body[data-tab="stops"] #students-box { display: none; }
+  .layout { padding-top: 8px; }
+}
+
+/* Drop preview: the student as they will sit, over the seat being hovered */
+.drop-ghost { position: absolute; inset: 2px; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; text-align: center; pointer-events: none; border: 2px dashed var(--accent); border-radius: 6px; background: var(--hover); color: var(--text); opacity: .95; }
+.ghost-name { font-weight: 700; font-size: 14px; line-height: 1.15; overflow-wrap: anywhere; }
+.ghost-note { font-size: 11px; color: var(--muted2); line-height: 1.15; }
+/* overflow-x: hidden on body would make it a scroll container and stop the sticky tab bar from sticking. clip hides the overflow without that. */
+body { overflow-x: clip; }

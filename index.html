@@ -40,7 +40,13 @@
 
   <div id="status" class="status" role="status" aria-live="polite"></div>
 
-  <main class="layout">
+  <nav id="tabbar" class="tabbar" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-bus" data-tab="bus" aria-selected="true" aria-controls="main-area">Bus</button>
+    <button type="button" role="tab" id="tab-students" data-tab="students" aria-selected="false" aria-controls="main-area">Students <span id="tab-students-count" class="tab-count"></span></button>
+    <button type="button" role="tab" id="tab-stops" data-tab="stops" aria-selected="false" aria-controls="main-area">Stops <span id="tab-stops-count" class="tab-count"></span></button>
+  </nav>
+
+  <main id="main-area" class="layout">
     <aside class="side-panel">
       <details id="stops-box" class="students-box stops-box" open>
         <summary><span class="students-title">Stops</span> <span id="stop-count" class="count"></span></summary>

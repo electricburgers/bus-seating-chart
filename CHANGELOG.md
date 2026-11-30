@@ -17,6 +17,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.62.0] - 2026-11-30
+
+### Added
+- Tabs on screens up to 800px wide: Bus, Students and Stops, with counts, in a bar that stays at the top. Picking up a student from the Students tab switches to the Bus tab so you can tap a seat.
+- Drop preview. While you drag a student (or move one with a mouse after tapping them), the hovered seat shows who ends up there, with a note when it swaps with someone or sends them back to the list.
+- Haptics on phones that support vibration: a short buzz when you pick up, put down or move a stop, a double buzz when the new seat raises a warning, and a triple buzz when a move is refused. Skipped when the device asks for reduced motion. iPhone Safari does not offer vibration.
+
 ## [0.61.0] - 2026-11-30
 
 ### Added
