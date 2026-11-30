@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.64.0] - 2026-11-30
+
+### Changed
+- Notched and rounded-corner phones: the page now reaches the screen edges (`viewport-fit=cover`) and the header, chart area, tab bar, pick-up bar, Settings and seat sheet keep clear of the notch, side cutouts and the home bar.
+- Tall panels (Settings, student list, Stops, seat sheet) use the dynamic viewport height, so they no longer run under a phone browser's toolbar.
+- Text fields, menus and notes are 16px on touch screens, so iPhones no longer zoom the page when you tap into one.
+- Buttons, seats and students ignore double-tap zoom, so quick taps count as taps. Landscape phones no longer inflate text size.
+
 ## [0.63.0] - 2026-11-30
 
 ### Added
