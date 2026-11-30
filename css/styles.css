@@ -347,3 +347,28 @@ body.is-moving .pool { border-color: var(--line2); }
 /* In exports the name is the loudest thing in the seat: the seat ID is small and quiet. */
 .export-sheet .seat-label { font-weight: 600; color: #555; }
 .export-sheet.bw .seat-label, .export-sheet.tight .seat-label { color: #333; }
+
+/* Stops list: reorder stops by dragging a handle, or with arrows and a position box (works by touch, mouse and keyboard) */
+.stops-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; max-height: 360px; overflow-y: auto; }
+.stop-card { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); position: relative; }
+.stop-handle { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 44px; font-size: 22px; line-height: 1; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stop-label { min-width: 2.2em; padding: 2px 6px; text-align: center; font-weight: 700; color: #fff; background: #000; border-radius: 6px; }
+.stop-people { display: flex; flex-direction: column; min-width: 0; font-size: 13px; }
+.stop-names { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stop-controls { display: flex; align-items: center; gap: 4px; }
+.stop-controls button { min-width: 36px; min-height: 36px; padding: 0; }
+.stop-pos { width: 3.2em; min-height: 36px; text-align: center; }
+.stop-card.stop-dragging { opacity: .55; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.stop-card.drop-above::before, .stop-card.drop-below::after { content: ''; position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--accent); }
+.stop-card.drop-above::before { top: -5px; }
+.stop-card.drop-below::after { bottom: -5px; }
+@media (pointer: coarse) {
+  .stop-handle { width: 44px; }
+  .stop-controls button, .stop-pos { min-width: 44px; min-height: 44px; }
+  .stop-pos { width: 3.6em; font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .stop-card { grid-template-columns: auto auto minmax(0, 1fr); }
+  .stop-controls { grid-column: 1 / -1; justify-content: flex-end; }
+  .stops-list { max-height: 50vh; }
+}

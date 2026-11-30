@@ -3,9 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.60.0', added: [ 'A Stops list lets you reorder stops by dragging, with arrows, or by typing a position. Everyone at a stop moves together and stop numbers update automatically.' ], changed: [] },
     { version: '0.59.0', added: [], changed: [ 'Empty seats no longer show an "Empty" label.' ] },
     { version: '0.58.0', added: [ 'Export options has a toggle to show each student as first name plus last initial.' ], changed: [ 'Stop numbers are white on a black shape for the highest contrast.', 'Export color now defaults to Grayscale.' ] },
-    { version: '0.57.0', added: [ 'Settings > About shows a Hard refresh button when a new version is available. It clears cached app files and reloads, and keeps your saved chart.' ], changed: [] },
   ];
 
 

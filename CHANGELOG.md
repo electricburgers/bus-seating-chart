@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.60.0] - 2026-11-30
+
+### Added
+- Stops list in the side panel. Reorder stops by dragging a handle, with the up and down arrows, or by typing a position. Everyone at a stop moves with it and their stop numbers update, so no student needs editing by hand. Works with mouse, touch and keyboard.
+
 ## [0.59.0] - 2026-11-18
 
 ### Changed
