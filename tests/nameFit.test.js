@@ -42,22 +42,28 @@ test('firstOnlyLabels adds a last initial only when a first name is shared', () 
   ]);
 });
 
-test('middle names shrink: full middle, then initials, then smaller text, then dropped', () => {
+test('middle names are never shown', () => {
   const t = N.tiers('Mary Jane Watson', 11, 10);
-  assert.deepStrictEqual(t.slice(0, 5).map((x) => [x.text, x.middle, x.size]), [
-    ['Mary Watson', 'Jane', null], ['Mary Watson', 'J.', null], ['Mary Watson', 'J.', 11], ['Mary Watson', 'J.', 10], ['Mary Watson', '', 10]]);
-  assert.ok(t.slice(5).every((x) => !x.middle));
-  assert.strictEqual(N.middleInitials('Jane Marie'), 'J. M.');
+  assert.strictEqual(t[0].text, 'Mary Watson');
+  assert.ok(t.every((x) => !('middle' in x) && !/Jane/.test(x.text)));
+  assert.deepStrictEqual(N.tiers('Watson, Mary Jane', 11, 10).map((x) => x.text), t.map((x) => x.text));
   assert.deepStrictEqual(N.splitParts('Watson, Mary Jane'), { given: 'Mary', middle: 'Jane', last: 'Watson' });
 });
 
-test('a nickname takes the big line and the real first name shrinks like a middle name', () => {
+test('a nickname replaces the real first name', () => {
   const t = N.tiers('Mary Jane Watson', 11, 10, 'MJ');
-  assert.deepStrictEqual(t.slice(0, 2).map((x) => [x.text, x.middle, x.size]), [['MJ Watson', 'Mary Jane', null], ['MJ Watson', 'M. J.', null]]);
+  assert.strictEqual(t[0].text, 'MJ Watson');
+  assert.ok(t.every((x) => !('middle' in x) && !/Mary|Jane/.test(x.text)));
   assert.deepStrictEqual(N.tiers('Cher', 11, 10, 'Ch').map((x) => x.text), ['Ch', 'Ch', 'Ch']);
 });
 
 test('firstOnlyLabels with allInitials adds a last initial to everyone', () => {
   const r = N.firstOnlyLabels(['Ava Nguyen', 'Eli Kim'], true);
   assert.deepStrictEqual(r.map((x) => x.initial), ['N.', 'K.']);
+});
+
+test('middle names appear only when asked (PDF option)', () => {
+  assert.strictEqual(N.tiers('Mary Jane Watson', 11, 10, '', true)[0].text, 'Mary Jane Watson');
+  assert.strictEqual(N.tiers('Mary Jane Watson', 11, 10)[0].text, 'Mary Watson');
+  assert.strictEqual(N.tiers('Mary Jane Watson', 11, 10, 'MJ', true)[0].text, 'MJ Watson');
 });

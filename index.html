@@ -208,6 +208,15 @@
         <button id="zoom-fit" type="button" title="Shrink the chart to fit the screen width">Fit width</button>
         <span class="hint zoom-hint">Pinch, or double-tap the chart background.</span>
       </div>
+      <div id="label-bar" class="label-bar" role="group" aria-label="Chart labels">
+        <span class="label-bar-title">Labels:</span>
+        <button type="button" data-add-label="High School">+ High School</button>
+        <button type="button" data-add-label="Middle">+ Middle</button>
+        <button type="button" data-add-label="Elementary">+ Elementary</button>
+        <input id="label-text" type="text" maxlength="40" placeholder="Custom label" aria-label="Custom label text">
+        <button id="label-add" type="button">Add</button>
+        <span class="hint">Drag a label to move it, drag its corner to resize, double-click to rename, x to delete.</span>
+      </div>
       <div id="views" class="views"></div>
 
       <section class="changelog">
@@ -221,6 +230,8 @@
           <button id="export-pdf" type="button">PDF</button>
           <label class="inline"><input id="pdf-before" type="checkbox"> Include Before chart</label>
           <label class="inline"><input id="export-frame" type="checkbox"> Yellow bus frame</label>
+          <label class="inline"><input id="export-stops" type="checkbox" checked> Show stop numbers</label>
+          <label class="inline"><input id="export-middle" type="checkbox"> Show middle names</label>
           <label class="inline"><input id="export-legend" type="checkbox" checked> Show legend</label>
           <label class="inline"><input id="export-shrink" type="checkbox" checked> Shrink empty rows</label>
           <label class="inline"><input id="export-firstonly" type="checkbox"> First names only (last initial if two match)</label>
@@ -265,6 +276,7 @@
   <script src="js/rosterPrompt.js"></script>
   <script src="js/changeLog.js"></script>
   <script src="js/history.js"></script>
+  <script src="js/labels.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/exporter.js"></script>
   <script src="js/nameFit.js"></script>

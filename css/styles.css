@@ -340,7 +340,6 @@ body.is-moving .pool { border-color: var(--line2); }
 
 /* First name is the one the aide reads on a moving bus: about 1.7 times the last name, extra bold. */
 .seat .chip-name .nm-first { display: block; font-size: 1.7em; font-weight: 900; line-height: 1.05; letter-spacing: .01em; font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; }
-.seat .chip-name .nm-mid { display: block; font-size: .8em; font-weight: 600; line-height: 1.1; }
 .seat .chip-name .nm-last { font-size: 1em; font-weight: 700; }
 /* Every student goes to the same school: the school line only repeats itself, so leave it off the export. */
 .export-sheet.one-school .seat .chip-school { display: none; }
@@ -504,3 +503,19 @@ button, summary, select, .seat, .chip { touch-action: manipulation; }
 .zoom-hint { margin-left: 4px; }
 @media (pointer: coarse) { .zoom-bar button { min-height: 44px; min-width: 44px; } }
 @media (hover: hover) and (pointer: fine) { .zoom-hint { display: none; } }
+
+/* Movable, resizable chart labels (High School, Middle, Elementary). */
+.bus { position: relative; }
+.bus-label-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.bus-label { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #fff; color: #1b1f24; border: 2px solid #1b1f24; border-radius: 8px; pointer-events: none; overflow: visible; }
+.bus-label-text { display: inline-block; white-space: nowrap; font-weight: 800; line-height: 1; font-family: inherit; }
+.bus-label.editable { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: 2px dashed var(--accent, #1d5fd1); outline-offset: 2px; }
+.bus-label.moving { cursor: grabbing; opacity: .9; }
+.label-del { position: absolute; top: -12px; right: -12px; width: 24px; height: 24px; padding: 0; line-height: 1; border-radius: 50%; border: 1px solid #1b1f24; background: #fff; color: #b3261e; font-size: 18px; cursor: pointer; }
+.label-resize { position: absolute; right: -10px; bottom: -10px; width: 20px; height: 20px; border-radius: 4px; background: var(--accent, #1d5fd1); border: 2px solid #fff; cursor: nwse-resize; touch-action: none; }
+.export-sheet.bw .bus-label { border-color: #000; color: #000; }
+.label-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0; }
+.label-bar-title { font-weight: 700; }
+.label-bar input[type="text"] { min-width: 9em; font-size: 16px; }
+.label-bar .hint { flex-basis: 100%; }
+.label-bar[hidden] { display: none; }

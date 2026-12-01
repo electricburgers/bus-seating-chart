@@ -113,10 +113,10 @@
   }
 
   function fitSeatNames(container) {
-    try { fitNames(container); } finally { placeFeatureBars(container); }
+    try { fitNames(container); } finally { placeFeatureBars(container); fitLabels(container); }
   }
   // First name is big and bold on its own line, last name smaller after it, so the first name reads from across a bouncing bus.
-  function setName(el, text, middle) {
+  function setName(el, text) {
     var i = text.lastIndexOf(' ');
     el.textContent = '';
     if (el.hasAttribute('data-first-only')) {
@@ -128,7 +128,6 @@
     }
     if (i < 0) { el.appendChild(h('span', { 'class': 'nm-last', text: text })); return; }
     el.appendChild(h('span', { 'class': 'nm-first', text: text.slice(0, i) }));
-    if (middle) el.appendChild(h('span', { 'class': 'nm-mid', text: middle }));
     el.appendChild(h('span', { 'class': 'nm-last', text: text.slice(i + 1) }));
   }
   function fitNames(container) {
@@ -139,13 +138,13 @@
     // lays out the page once per tier (at most a handful of times) instead of once per seat per tier.
     var pending = Array.prototype.map.call(container.querySelectorAll('.seat .chip-name'), function (el) {
       var full = el.getAttribute('data-full-name') || el.textContent, initial = el.getAttribute('data-initial');
-      return { el: el, list: el.hasAttribute('data-first-only') ? fit.firstTiers(full, initial || '', SMALL_SIZE, FLOOR_SIZE) : fit.tiers(full, SMALL_SIZE, FLOOR_SIZE, el.getAttribute('data-nickname')) };
+      return { el: el, list: el.hasAttribute('data-first-only') ? fit.firstTiers(full, initial || '', SMALL_SIZE, FLOOR_SIZE) : fit.tiers(full, SMALL_SIZE, FLOOR_SIZE, el.getAttribute('data-nickname'), el.hasAttribute('data-show-middle')) };
     }).filter(function (p) { return p.list.length > 0; });
     function overflows(el) { return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1; }
     for (var tier = 0; pending.length; tier++) {
       pending.forEach(function (p) {
         var t = p.list[tier];
-        setName(p.el, t.text, t.middle);
+        setName(p.el, t.text);
         p.el.style.fontSize = t.size ? t.size + 'px' : '';
       });
       pending = pending.filter(function (p) { return tier + 1 < p.list.length && overflows(p.el); });
@@ -257,6 +256,30 @@
     bus.classList.add('rear-top');
   }
 
+  // The layer sits over the whole bus. Each label is placed and sized by fractions of the layer (see js/labels.js).
+  // Only the live chart gets the delete button and resize corner, so exports and the Before chart show plain labels.
+  function labelLayer(labels, interactive) {
+    return h('div', { 'class': 'bus-label-layer' }, labels.map(function (l) {
+      return h('div', {
+        'class': 'bus-label' + (interactive ? ' editable' : ''), 'data-label-id': l.id,
+        style: 'left:' + l.x * 100 + '%;top:' + l.y * 100 + '%;width:' + l.w * 100 + '%;height:' + l.h * 100 + '%;'
+      }, [
+        h('span', { 'class': 'bus-label-text', text: l.text }),
+        interactive ? h('button', { type: 'button', 'class': 'label-del', 'data-label-del': l.id, 'aria-label': 'Delete label ' + l.text, text: '\u00d7' }) : null,
+        interactive ? h('span', { 'class': 'label-resize', 'data-label-resize': l.id, 'aria-hidden': 'true' }) : null
+      ]);
+    }));
+  }
+  // Sizes each label's text to its box: as big as fits on one line, at most 70% of the box height.
+  function fitLabels(container) {
+    var els = Array.prototype.slice.call(container.querySelectorAll('.bus-label'));
+    els.forEach(function (el) { el.firstChild.style.fontSize = '100px'; });
+    els.forEach(function (el) {
+      var text = el.firstChild, w = el.clientWidth, hh = el.clientHeight, tw = text.offsetWidth || 1;
+      text.style.fontSize = Math.max(6, Math.min(hh * 0.7, (w - 12) * 100 / tw)) + 'px';
+    });
+  }
+
   // ctx: { chart, roster, features, interactive, changed: {seatId: true}, warnings, byId, title }
   function renderBus(ctx) {
     var L = lib('busLayout'), layout = ctx.chart.layout;
@@ -294,6 +317,7 @@
     bus.appendChild(h('div', { 'class': 'rear-exit', text: 'Rear emergency exit' }));
 
     if (rearTop) rotateBus(bus);
+    bus.appendChild(labelLayer(ctx.chart.labels || [], ctx.interactive));
     return h('figure', { 'class': 'bus-figure' }, [ctx.title ? h('figcaption', { text: ctx.title }) : null, bus]);
   }
 
@@ -439,7 +463,7 @@
     ]);
   }
 
-  var api = { stopShapeEl: stopShapeEl, currentStopShape: currentStopShape, schoolStyle: schoolStyle, setRearTop: setRearTop, h: h, fitSeatNames: fitSeatNames, renderBus: renderBus, renderPool: renderPool, renderSeatSheet: renderSeatSheet, renderStops: renderStops, renderChangeLog: renderChangeLog, FEATURE_BUTTONS: FEATURE_BUTTONS };
+  var api = { stopShapeEl: stopShapeEl, currentStopShape: currentStopShape, schoolStyle: schoolStyle, setRearTop: setRearTop, h: h, fitSeatNames: fitSeatNames, fitLabels: fitLabels, renderBus: renderBus, renderPool: renderPool, renderSeatSheet: renderSeatSheet, renderStops: renderStops, renderChangeLog: renderChangeLog, FEATURE_BUTTONS: FEATURE_BUTTONS };
   root.BusApp = root.BusApp || {};
   root.BusApp.ui = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

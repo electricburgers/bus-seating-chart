@@ -36,6 +36,7 @@
       students: chart.students,
       roster: chart.roster,
       features: chart.features,
+      labels: chart.labels || [],
       baseline: chart.baseline,
       reasons: chart.reasons,
       logSnapshot: chart.logSnapshot || null
@@ -119,6 +120,7 @@
       students: students,
       roster: roster,
       features: features,
+      labels: lib('labels').clean(data.labels),
       baseline: cleanBaseline(data.baseline),
       reasons: isObject(data.reasons) ? clone(data.reasons) : {},
       // The change log is only generated when the user finalizes it. null = not generated yet.

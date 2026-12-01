@@ -24,7 +24,7 @@
   // h: { getZoom(), setZoom(z, clientX, clientY), onToggle(clientX, clientY) }
   function attach(el, h) {
     var start = null, lastTap = null, lastToggle = 0;
-    function background(target) { return !(target.closest && target.closest('.seat, button, input, select, textarea, a, label, .chip')); }
+    function background(target) { return !(target.closest && target.closest('.seat, button, input, select, textarea, a, label, .chip, .bus-label')); }
 
     el.addEventListener('touchstart', function (e) {
       if (e.touches.length === 2) {
