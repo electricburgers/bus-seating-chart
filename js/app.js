@@ -13,7 +13,7 @@
   }
   function storage() { try { return root.localStorage; } catch (e) { return null; } }
   function newChart() {
-    return { routeName: '', routeNumber: '', shift: '', driver: '', aide: '', notes: '', preparedBy: '', layout: Layout.createLayout(), students: [], roster: {}, features: {}, baseline: null, reasons: {}, logSnapshot: null };
+    return { routeName: '', routeNumber: '', shift: '', driver: '', aide: '', notes: '', preparedBy: '', layout: Layout.createLayout(), students: [], roster: {}, features: {}, labels: [], baseline: null, reasons: {}, logSnapshot: null };
   }
 
   var savedChart = Store.loadAutosave(storage());
@@ -32,7 +32,7 @@
   var theme = Store.loadTheme(storage());
   // Look settings a bus template remembers: key -> function(value) that applies and saves it. Filled in below.
   var viewApply = {};
-  var VIEW_CHECKS = ['export-shrink', 'export-firstonly', 'export-initial', 'export-legend', 'export-frame'];
+  var VIEW_CHECKS = ['export-middle', 'export-stops', 'export-shrink', 'export-firstonly', 'export-initial', 'export-legend', 'export-frame'];
   function viewSnapshot() {
     var v = {};
     Object.keys(viewApply).forEach(function (k) {
@@ -242,7 +242,79 @@
     updateRouteSummary();
     updateTabCounts();
     $('zoom-bar').hidden = view === 'pdf';
+    $('label-bar').hidden = view === 'pdf' || view === 'before';
     if (sheetSeat) renderSeatSheet();
+  }
+
+  // ---- chart labels (High School, Middle, Elementary) ----
+
+  function addLabel(text) { guard(function () { chart.labels = B.labels.add(chart.labels, text); commit(); }); }
+
+  // Pointer events cover mouse, pen and touch. A label is moved by dragging its body and resized by dragging its corner.
+  // The box is changed directly while dragging; the chart is saved and redrawn once, when the finger or button is released.
+  function setupLabels() {
+    var Lb = B.labels, views = $('views'), drag = null;
+    document.querySelectorAll('[data-add-label]').forEach(function (b) {
+      b.addEventListener('click', function () { addLabel(b.getAttribute('data-add-label')); });
+    });
+    $('label-add').addEventListener('click', function () {
+      var input = $('label-text');
+      guard(function () { chart.labels = Lb.add(chart.labels, input.value); input.value = ''; commit(); });
+    });
+    $('label-text').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('label-add').click(); });
+
+    function find(id) { return chart.labels.filter(function (l) { return l.id === id; })[0]; }
+    views.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('[data-label-del]')) return;
+      var box = e.target.closest('.bus-label.editable');
+      if (!box) return;
+      var l = find(box.getAttribute('data-label-id'));
+      if (!l) return;
+      drag = { id: l.id, box: box, l: l, cur: l, resize: !!e.target.closest('[data-label-resize]'), pid: e.pointerId,
+        sx: e.clientX, sy: e.clientY, rect: box.parentNode.getBoundingClientRect() };
+      try { box.setPointerCapture(e.pointerId); } catch (err) { /* moves still reach the chart */ }
+      box.classList.add('moving');
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    views.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.pid) return;
+      var dx = (e.clientX - drag.sx) / drag.rect.width, dy = (e.clientY - drag.sy) / drag.rect.height;
+      var next = Lb.fit(Object.assign({}, drag.l, drag.resize ? { w: drag.l.w + dx, h: drag.l.h + dy } : { x: drag.l.x + dx, y: drag.l.y + dy }));
+      drag.cur = next;
+      var s = drag.box.style;
+      s.left = next.x * 100 + '%'; s.top = next.y * 100 + '%'; s.width = next.w * 100 + '%'; s.height = next.h * 100 + '%';
+      if (drag.resize) UI.fitLabels(drag.box.parentNode);
+    });
+    function finish(e, keep) {
+      if (!drag || e.pointerId !== drag.pid) return;
+      var d = drag;
+      drag = null;
+      try { d.box.releasePointerCapture(d.pid); } catch (err) { /* already released */ }
+      d.box.classList.remove('moving');
+      if (keep && JSON.stringify(d.cur) !== JSON.stringify(d.l)) {
+        chart.labels = Lb.update(chart.labels, d.id, d.cur);
+        commit();
+      } else if (!keep) render();
+    }
+    views.addEventListener('pointerup', function (e) { finish(e, true); });
+    views.addEventListener('pointercancel', function (e) { finish(e, false); });
+
+    views.addEventListener('click', function (e) {
+      var del = e.target.closest && e.target.closest('[data-label-del]');
+      if (!del) return;
+      chart.labels = Lb.remove(chart.labels, del.getAttribute('data-label-del'));
+      commit();
+    });
+    views.addEventListener('dblclick', function (e) {
+      var box = e.target.closest && e.target.closest('.bus-label.editable');
+      if (!box || e.target.closest('[data-label-del], [data-label-resize]')) return;
+      var l = find(box.getAttribute('data-label-id'));
+      var text = l && root.prompt('Label text:', l.text);
+      if (text === null || text === false || text === undefined) return;
+      guard(function () { chart.labels = Lb.rename(chart.labels, l.id, text); commit(); });
+    });
   }
 
   // ---- zoom and pan of the bus chart ----
@@ -553,7 +625,7 @@
     function item(icon, text) { items.push(h('li', {}, [icon, h('span', { text: text })])); }
     if (anyCar) item(h('span', { 'class': 'feature on', text: '\u2605' }), 'Car seat (5-star belt)');
     if (anyHarness) item(h('span', { 'class': 'feature on feature-harness', text: 'H' }), 'Harness attachment');
-    if (anyStop) {
+    if (anyStop && $('export-stops').checked) {
       var tri = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       var shape = UI.currentStopShape();
       tri.setAttribute('viewBox', root.BusApp.stopShape.VIEWBOX); tri.setAttribute('class', 'legend-tri');
@@ -595,6 +667,10 @@
         if (labels[i].initial) c.setAttribute('data-initial', labels[i].initial);
       });
     }
+    // Stop number badges are left off the PDF and JPEG when "Show stop numbers" is unchecked (the legend drops its stop line too).
+    var showStops = $('export-stops').checked;
+    if (!showStops) Array.prototype.forEach.call(busFig.querySelectorAll('.chip-stop'), function (n) { n.remove(); });
+    if ($('export-middle').checked) Array.prototype.forEach.call(busFig.querySelectorAll('.seat .chip-name'), function (n) { n.setAttribute('data-show-middle', '1'); });
     var showLegend = $('export-legend').checked;
     var legend = showLegend ? exportLegend(roster, features, ctx, $('opt-color').value) : null;
     var sheet = UI.h('div', { 'class': 'export-sheet' }, [
@@ -910,6 +986,7 @@
     $('zoom-out').addEventListener('click', function () { setChartZoom(B.chartZoom.step(chartZoom, -1)); });
     $('zoom-reset').addEventListener('click', function () { setChartZoom(1); });
     $('zoom-fit').addEventListener('click', fitChart);
+    setupLabels();
 
     $('tabbar').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-tab]');
@@ -1309,7 +1386,7 @@
   setupStopPick('door-col', 'data-door-col', 'busDoorCol', ['aisle', 'A', 'B', 'C', 'D'], 'aisle');
 
   // PDF view shows the export options live, so redraw it when one changes.
-  ['opt-color', 'pdf-before', 'export-frame', 'export-legend', 'export-shrink', 'export-firstonly', 'export-initial', 'export-date'].forEach(function (id) {
+  ['opt-color', 'pdf-before', 'export-frame', 'export-stops', 'export-middle', 'export-legend', 'export-shrink', 'export-firstonly', 'export-initial', 'export-date'].forEach(function (id) {
     var el = $(id);
     if (el) el.addEventListener('change', function () { if (view === 'pdf') render(); });
   });

@@ -17,6 +17,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.69.0] - 2026-12-01
+
+### Added
+- Chart labels for new aides. Above the chart, press + High School, + Middle or + Elementary, or type your own text and press Add. Drag a label to place it, drag its corner to resize it (the text grows to fit), double-click to rename it, and press x to delete it. Labels are saved with the chart, work with Undo, and appear on the PDF, JPEG and Before chart.
+
+### Changed
+- New "Show stop numbers" export option (on by default). Turn it off to leave the stop number badges, and their legend line, off the PDF and JPEG. CSV and JSON are unchanged.
+- New "Show middle names" export option (off by default) puts middle names on the PDF and JPEG in normal type.
+- Middle names are no longer shown on the bus chart, and the small middle-name type is gone. A nickname now replaces the real first name instead of showing it in small type.
+
 ## [0.68.0] - 2026-11-30
 
 ### Added

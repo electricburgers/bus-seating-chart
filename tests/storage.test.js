@@ -20,6 +20,7 @@ function sampleChart() {
     ],
     roster: { '1-driver-1': 's1', 'wc-9': 's2' },
     features: { '1-driver-1': { carSeat: true } },
+    labels: [{ id: 'label-1', text: 'Middle', x: 0.2, y: 0.1, w: 0.4, h: 0.06 }],
     baseline: { roster: { '1-driver-1': 's1' }, features: {} },
     reasons: { 'student:s2': 'New student' }, logSnapshot: null
   };

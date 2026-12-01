@@ -3,10 +3,19 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
-    { version: '0.68.0', added: [ 'In Stops, move a student into another existing stop. If their old stop is left empty, later stops close the gap.' ], changed: [] },
+    {
+    version: '0.69.0',
+    added: [
+      'Chart labels (High School, Middle, Elementary or your own text) that you drag to place and resize. They show on the PDF and JPEG.'
+    ],
+    changed: [
+      'New "Show stop numbers" export option: turn it off to leave stop numbers off the PDF and JPEG.',
+      'Middle names are off the bus chart. A new "Show middle names" export option adds them to the PDF and JPEG.'
+    ]
+  },
+  { version: '0.68.0', added: [ 'In Stops, move a student into another existing stop. If their old stop is left empty, later stops close the gap.' ], changed: [] },
     { version: '0.67.0', added: [ 'In Stops, give a student their own stop: they get the next number and later stops shift up to make room.' ], changed: [] },
-    { version: '0.66.0', added: [], changed: [ 'The empty Stops tab now tells you where to add a stop number on a phone.' ] },
-  ];
+];
 
 
   // Two surfaces. The gear popover holds app preferences (appearance, data safety, about). The Bus layout box on the main page
