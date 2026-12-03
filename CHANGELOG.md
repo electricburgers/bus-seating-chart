@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.73.1] - 2026-12-03
+
+### Changed
+- "Change summary page in PDF" is now off by default.
+
 ## [0.73.0] - 2026-12-03
 
 ### Added
