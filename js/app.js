@@ -1439,6 +1439,8 @@
   setupSizePick('aisle-pad', '--aisle-pad', 'busAislePad2', [0, 60], 4);
   setupSizePick('stop-size', '--stop-size', 'busStopSize', [26, 56], 34);
   setupSizePick('stop-num-size', '--stop-num-size', 'busStopNumSize', [40, 70], 50);
+  setupSizePick('star-size', '--star-size', 'busStarSize', [22, 48], 34);
+  setupSizePick('harness-size', '--harness-size', 'busHarnessSize', [22, 48], 32);
   setupSizePick('school-size', '--school-size', 'busSchoolSize', [11, 16], 14);
 
   // Stop number shape and seat corner are view settings too. They apply to the web view and to exports.

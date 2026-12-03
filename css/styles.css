@@ -166,7 +166,6 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .layout { padding: 0 8px 16px; gap: 10px; }
   .status { padding: 2px 12px; }
   button { min-height: 36px; }
-  .feature { min-height: 22px; }
   .views { justify-content: flex-start; -webkit-overflow-scrolling: touch; }
   .views:focus-visible { outline: 2px solid var(--accent); }
   .bus { min-width: 300px; padding: 8px; }
@@ -267,7 +266,8 @@ body.is-moving .pool { border-color: var(--line2); }
 .export-sheet .seat, .export-sheet .col-head { width: var(--seat-w, 140px); }
 
 /* Harness H badge is larger than the star so it is easy to spot. */
-.feature[data-feature='harnessAttachment'], span.feature.feature-harness { width: 32px; height: 32px; min-height: 32px; font-size: 20px; line-height: 30px; }
+.feature, span.feature { width: var(--star-size, 34px); height: var(--star-size, 34px); min-height: var(--star-size, 34px); font-size: calc(var(--star-size, 34px) * 0.8); line-height: calc(var(--star-size, 34px) - 2px); }
+.feature[data-feature='harnessAttachment'], span.feature.feature-harness { width: var(--harness-size, 32px); height: var(--harness-size, 32px); min-height: var(--harness-size, 32px); font-size: calc(var(--harness-size, 32px) * 0.62); line-height: calc(var(--harness-size, 32px) - 2px); }
 .features { align-items: flex-end; }
 
 /* School sits at the bottom of the seat, big and bold, with a rule above it. It is plain text so it reads the same in color, gray and black and white. */
