@@ -7,6 +7,7 @@ function sampleChart() {
   const layout = B.setBenchOverride(B.createLayout({ rows: 10, wheelchair: { enabled: true, rows: 2 } }), 2, 'driver', 2);
   return {
     routeName: 'Route 12',
+    schoolLevel: 'Middle',
     routeNumber: '42',
     shift: 'Both',
     driver: 'Lee',

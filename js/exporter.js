@@ -49,6 +49,7 @@
 
   function headerLines(info) {
     return {
+      level: String(info.schoolLevel || '').trim(),
       route: 'Route: ' + (String(info.routeName || '').trim() || '(no route name)') +
         (String(info.routeNumber || '').trim() ? ' #' + String(info.routeNumber).trim() : '') +
         (info.shift ? ' (' + shiftLabel(info.shift) + ')' : ''),

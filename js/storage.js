@@ -26,6 +26,7 @@
       app: APP_TAG,
       schemaVersion: SCHEMA_VERSION,
       routeName: chart.routeName,
+      schoolLevel: chart.schoolLevel,
       routeNumber: chart.routeNumber,
       shift: chart.shift,
       driver: chart.driver,
@@ -111,6 +112,7 @@
 
     return {
       routeName: str(data.routeName),
+      schoolLevel: str(data.schoolLevel),
       routeNumber: str(data.routeNumber),
       shift: SHIFTS.indexOf(data.shift) >= 0 ? data.shift : '',
       driver: str(data.driver),

@@ -13,7 +13,7 @@
   }
   function storage() { try { return root.localStorage; } catch (e) { return null; } }
   function newChart() {
-    return { routeName: '', routeNumber: '', shift: '', driver: '', aide: '', notes: '', preparedBy: '', layout: Layout.createLayout(), students: [], roster: {}, features: {}, labels: [], baseline: null, reasons: {}, logSnapshot: null };
+    return { routeName: '', schoolLevel: '', routeNumber: '', shift: '', driver: '', aide: '', notes: '', preparedBy: '', layout: Layout.createLayout(), students: [], roster: {}, features: {}, labels: [], baseline: null, reasons: {}, logSnapshot: null };
   }
 
   var savedChart = Store.loadAutosave(storage());
@@ -90,6 +90,7 @@
   function commit() { hist = History.push(hist, Store.serialize(chart)); save(); render(); }
 
   function syncHeaderInputs() {
+    $('school-level').value = chart.schoolLevel;
     $('route-name').value = chart.routeName;
     $('route-number').value = chart.routeNumber;
     $('route-shift').value = chart.shift;
@@ -100,7 +101,7 @@
   }
   // Route name, preparer and change reasons are typed text, so they stay as they are when you undo or redo.
   function restoreSnapshot(text, message) {
-    var keep = { routeName: chart.routeName, routeNumber: chart.routeNumber, shift: chart.shift, driver: chart.driver, aide: chart.aide, notes: chart.notes, preparedBy: chart.preparedBy, reasons: chart.reasons };
+    var keep = { schoolLevel: chart.schoolLevel, routeName: chart.routeName, routeNumber: chart.routeNumber, shift: chart.shift, driver: chart.driver, aide: chart.aide, notes: chart.notes, preparedBy: chart.preparedBy, reasons: chart.reasons };
     chart = Object.assign(Store.deserialize(text), keep);
     swapFrom = null;
     syncHeaderInputs();
@@ -638,7 +639,7 @@
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
-  function exportInfo() { return { routeName: chart.routeName, routeNumber: chart.routeNumber, shift: chart.shift, driver: chart.driver, aide: chart.aide, notes: chart.notes, preparedBy: chart.preparedBy, exportDate: $('export-date').value || today() }; }
+  function exportInfo() { return { schoolLevel: chart.schoolLevel, routeName: chart.routeName, routeNumber: chart.routeNumber, shift: chart.shift, driver: chart.driver, aide: chart.aide, notes: chart.notes, preparedBy: chart.preparedBy, exportDate: $('export-date').value || today() }; }
   function fileName(ext) { var i = exportInfo(); return Exp.buildFilename(i.routeName, i.exportDate, ext); }
 
   // "Route: X" becomes a bold "Route:" followed by the value.
@@ -727,6 +728,7 @@
     var sheet = UI.h('div', { 'class': 'export-sheet' }, [
       UI.h('div', { 'class': 'export-header' }, [
         UI.h('div', { 'class': 'export-header-fields' }, [
+          info.level ? UI.h('div', { 'class': 'export-level', text: info.level }) : null,
           UI.h('div', { 'class': 'export-header-row' }, [headerField(info.route), headerField(info.driver)]),
           UI.h('div', { 'class': 'export-header-row' }, [headerField(info.aide), headerField(info.date)])]),
         legend]),
@@ -1014,6 +1016,7 @@
   function wire() {
     syncHeaderInputs();
     $('export-date').value = today();
+    $('school-level').addEventListener('input', function (e) { chart.schoolLevel = e.target.value; save(); });
     $('route-name').addEventListener('input', function (e) { chart.routeName = e.target.value; save(); updateRouteSummary(); });
     $('route-number').addEventListener('input', function (e) { chart.routeNumber = e.target.value; save(); updateRouteSummary(); });
     $('route-shift').addEventListener('change', function (e) { chart.shift = e.target.value; save(); updateRouteSummary(); });
@@ -1465,6 +1468,7 @@
   setupSizePick('star-size', '--star-size', 'busStarSize', [22, 48], 34);
   setupSizePick('harness-size', '--harness-size', 'busHarnessSize', [22, 48], 32);
   setupSizePick('school-size', '--school-size', 'busSchoolSize', [11, 16], 14);
+  setupSizePick('level-size', '--level-size', 'busLevelSize', [14, 48], 24);
 
   // Stop number shape and seat corner are view settings too. They apply to the web view and to exports.
   function setupStopPick(id, attr, key, allowed, fallback) {

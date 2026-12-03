@@ -7,9 +7,9 @@
   --hover: #243a5c; --wc: #20324a; --line: #323a42; --line2: #46505a; --head: #2a3138; --marker: #343c44; --door: #24432a;
   --wc-door: #25405f; --rear: #4a2a2a; --bus-border: #8a95a1; color-scheme: dark; }
 /* Exports are captured off-screen and must stay light whatever theme the page uses. */
-.export-sheet { --border: #6b7580; --accent: #1f5fbf; --warn: #c62828; --changed: #f9a825; --panel: #fff; --text: #1b1f24; --muted: #5b6570; --muted2: #3b444d;
+.export-sheet { --border: #6b7580; --accent: #1f5fbf; --warn: #c62828; --changed: #f9a825; --panel: #fff; --text: #000; --muted: #111; --muted2: #000;
   --seat: #fafbfc; --chip: #eee; --chip-seated: #dde1e5; --hover: #eaf1fc; --wc: #eef5fc; --line: #e2e6ea; --line2: #c9d0d7; --head: #eef2f6;
-  --marker: #dfe5ea; --door: #cdebd0; --wc-door: #d7e6f7; --rear: #f6d8d8; --bus-border: #44505c; color: #1b1f24; color-scheme: light; }
+  --marker: #dfe5ea; --door: #cdebd0; --wc-door: #d7e6f7; --rear: #f6d8d8; --bus-border: #222; color: #000; color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
 h1 { font-size: 18px; margin: 0; }
@@ -150,6 +150,8 @@ span.feature { display: inline-block; line-height: 20px; border: 1px solid var(-
 .export-header { margin-bottom: 10px; font-size: 18px; line-height: 1.5; display: flex; align-items: center; justify-content: center; gap: 32px; }
 .export-header-fields { flex: 0 1 auto; }
 .export-header-row { display: flex; justify-content: center; gap: 64px; }
+/* School type: no padding or margin around it, line height 1, so it adds almost no height. */
+.export-level { font-size: var(--level-size, 24px); font-weight: 800; line-height: 1; margin: 0; padding: 0; text-align: center; text-transform: uppercase; }
 
 @media (max-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 .main-panel, .side-panel { min-width: 0; }

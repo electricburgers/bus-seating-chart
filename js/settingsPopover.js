@@ -3,9 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.74.0', added: [ 'School level field (Elementary, Middle, High) at the top of the PDF, with a text size slider under Text and labels.' ], changed: [ 'Gray text on the exported chart is now black.' ] },
     { version: '0.73.1', added: [], changed: [ 'The Change summary page in the PDF is now off by default.' ] },
     { version: '0.73.0', added: [ 'Collapse all / Expand all and Grow lists / Shrink lists buttons above the Stops and Students panels.' ], changed: [ 'Fixed: the Bus, Students and Stops tabs no longer cover the Settings menu.' ] },
-    { version: '0.72.1', added: [], changed: [ 'Fixed: First names only now shows just the first name for students with a middle name (Michael, or Michael H.).' ] },
 ];
 
 

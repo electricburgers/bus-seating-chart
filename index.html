@@ -18,6 +18,7 @@
     </div>
     <button id="route-toggle" class="route-toggle" type="button" aria-expanded="false" aria-controls="route-fields"></button>
     <div id="route-fields" class="route-fields">
+      <label>School level <input id="school-level" type="text" list="school-level-list" autocomplete="off" placeholder="Elementary" size="14"><datalist id="school-level-list"><option value="Elementary"><option value="Middle"><option value="High"><option value="Elementary and Middle"><option value="Middle and High"></datalist></label>
       <label>Route name <input id="route-name" type="text" autocomplete="off"></label>
       <label>Route # <input id="route-number" type="text" autocomplete="off" size="6"></label>
       <label>Run <select id="route-shift"><option value="">(choose)</option><option value="AM">AM</option><option value="PM">PM</option><option value="Both">Both AM/PM</option></select></label>
@@ -151,6 +152,7 @@
           <div class="size-grid">
           <fieldset class="size-group"><legend>Names</legend>
             <label class="size-pick"><span>Student name</span><input id="name-size" type="range" min="12" max="18" step="1" value="14" aria-label="Student name font size"><output for="name-size">14</output></label>
+            <label class="size-pick"><span>School type (top of PDF)</span><input id="level-size" type="range" min="14" max="48" step="1" value="24" aria-label="School type font size at the top of the PDF"><output for="level-size">24</output></label>
             <label class="size-pick"><span>School name</span><input id="school-size" type="range" min="11" max="16" step="1" value="14" aria-label="School name font size"><output for="school-size">14</output></label>
           </fieldset>
           <fieldset class="size-group"><legend>Seat numbers</legend>
