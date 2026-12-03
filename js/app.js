@@ -199,11 +199,13 @@
     if (view === 'after' || view === 'side') {
       views.appendChild(UI.renderBus(busContext(chart.roster, chart.features, true, changedSeats(changes, 'after'), 'After (current)')));
     }
+    applyTones(views, $('opt-color').value);
     UI.fitSeatNames(views);
 
     var pool = $('pool');
     pool.textContent = '';
     UI.renderPool(chart, Needs.getWarnings(chart.roster, needsById(), chart.features), studentFilter).forEach(function (li) { pool.appendChild(li); });
+    applyTones(pool, $('opt-color').value);
     var note = $('filter-note'), shown = pool.querySelectorAll('.pool-item').length;
     note.hidden = !B.studentFilter.isActive(studentFilter);
     note.textContent = 'Showing ' + shown + ' of ' + activeStudents().length + ' students.';
@@ -571,6 +573,22 @@
 
   // ---- students ----
 
+  // Grayscale and Black and white tell schools apart by tone: first school (A to Z) light, second dark, third mid, then repeat.
+  // Built from everyone on the roster, so a student keeps their tone when they move seats.
+  function schoolTones() {
+    var names = {}, out = {};
+    activeStudents().forEach(function (s) { if (s.school) names[s.school] = true; });
+    Object.keys(names).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (n, i) { out[n] = i % 3; });
+    return out;
+  }
+  // Sets data-tone on each student chip under `el` (the page's CSS draws it). In Color mode the tone is removed and the hues show.
+  function applyTones(el, mode) {
+    var tones = mode === 'color' ? null : schoolTones(), people = byId();
+    Array.prototype.forEach.call(el.querySelectorAll('.chip[data-student-id]'), function (chip) {
+      var st = people[chip.getAttribute('data-student-id')];
+      if (tones && st && st.school) chip.setAttribute('data-tone', String(tones[st.school])); else chip.removeAttribute('data-tone');
+    });
+  }
   function activeStudents() { return chart.students.filter(function (s) { return !s.removed; }); }
 
   function nextStudentId() {
@@ -662,6 +680,12 @@
     if (Object.keys(ctx.warnings).length) item(h('span', { 'class': 'flag legend-flag', text: '\u2691' }), 'Warning: needs a seat feature this seat lacks');
     if (Layout.getWheelchairSpots(layout).length) item(h('span', { 'class': 'legend-swatch sw-wc' }), 'Wheelchair spot');
     if (Object.keys(layout.emergencyWindows || {}).length) item(h('span', { 'class': 'window-exit legend-exit', text: 'EXIT' }), 'Emergency window exit');
+    if (colorMode !== 'color') {
+      var tones = schoolTones();
+      Object.keys(schools).sort().forEach(function (sc) {
+        item(h('span', { 'class': 'legend-swatch tone-' + (tones[sc] || 0) }), sc);
+      });
+    }
     if (colorMode === 'color') {
       Object.keys(schools).sort().forEach(function (sc) {
         item(h('span', { 'class': 'legend-swatch', style: UI.schoolStyle(sc) + 'border-width:2px;border-style:solid;' }), sc);
@@ -680,6 +704,7 @@
     var roster = isBefore ? chart.baseline.roster : chart.roster, features = isBefore ? chart.baseline.features : chart.features;
     var ctx = busContext(roster, features, false, {}, !withLabel ? '' : isBefore ? 'Before (baseline)' : 'After (current)');
     var busFig = UI.renderBus(ctx);
+    applyTones(busFig, $('opt-color').value);
     var seatedStudents = Object.keys(roster).map(function (k) { return ctx.byId[roster[k]]; }).filter(Boolean);
     var oneSchool = Object.keys(seatedStudents.reduce(function (o, st) { if (st.school) o[st.school] = 1; return o; }, {})).length <= 1;
     var allInitials = $('export-initial').checked;
@@ -1441,7 +1466,7 @@
   // PDF view shows the export options live, so redraw it when one changes.
   ['opt-color', 'pdf-before', 'export-frame', 'export-stops', 'export-seatnums', 'export-middle', 'export-legend', 'export-shrink', 'export-firstonly', 'export-initial', 'export-date'].forEach(function (id) {
     var el = $(id);
-    if (el) el.addEventListener('change', function () { if (view === 'pdf') render(); });
+    if (el) el.addEventListener('change', function () { if (view === 'pdf' || id === 'opt-color') render(); });
   });
 
   // A brand-new chart (nothing auto-saved yet) starts from the default template, if one is set.

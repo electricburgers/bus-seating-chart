@@ -534,3 +534,30 @@ button, summary, select, .seat, .chip { touch-action: manipulation; }
 .pool-item.not-riding .chip { opacity: .5; cursor: default; }
 .seat-summary { margin: 4px 0; font-size: 14px; font-weight: 600; color: var(--muted); }
 .seat-summary[hidden] { display: none; }
+
+/* School tones for Grayscale and Black and white: schools are told apart by light, dark and mid seats instead of hue.
+   app.js sets data-tone on each student chip (0 light, 1 dark, 2 mid). Color mode keeps the hues and sets no tone. */
+.chip[data-tone="0"] { background: #f1f1f1 !important; }
+.chip[data-tone="1"] { background: #262626 !important; }
+.chip[data-tone="2"] { background: #b5b5b5 !important; }
+.chip[data-tone]:not(.warn) { border-color: #000 !important; }
+.chip[data-tone="1"], .chip[data-tone="1"] .chip-name, .chip[data-tone="1"] .chip-name span, .chip[data-tone="1"] .chip-school, .chip[data-tone="1"] .chip-nickname { color: #fff !important; }
+.chip[data-tone="1"] .chip-school { border-top-color: #fff !important; }
+.chip[data-tone] .chip-name, .chip[data-tone] .chip-name span, .chip[data-tone] .chip-school, .chip[data-tone] .chip-nickname { text-shadow: none; }
+.chip[data-tone="0"] .chip-name, .chip[data-tone="0"] .chip-name span, .chip[data-tone="0"] .chip-school, .chip[data-tone="0"] .chip-nickname,
+.chip[data-tone="2"] .chip-name, .chip[data-tone="2"] .chip-name span, .chip[data-tone="2"] .chip-school, .chip[data-tone="2"] .chip-nickname { color: #000 !important; }
+.chip[data-tone="1"] .chip-stop .stop-tri { stroke: #fff; }
+.export-sheet.bw .chip[data-tone="2"] { background: repeating-linear-gradient(45deg, #fff 0 4px, #000 4px 5px) !important; }
+.export-sheet.bw .chip[data-tone="2"] .chip-name, .export-sheet.bw .chip[data-tone="2"] .chip-school { background: #fff; }
+.export-sheet.tight .seat .chip[data-tone] { padding: 2px 4px; border: 1px solid #000 !important; border-radius: 5px; box-sizing: border-box; }
+.export-sheet.tight .seat .chip[data-tone="0"] { background: #f1f1f1 !important; }
+.export-sheet.tight .seat .chip[data-tone="1"] { background: #262626 !important; }
+.export-sheet.tight .seat .chip[data-tone="2"] { background: #b5b5b5 !important; }
+.export-sheet.bw .seat .chip[data-tone="0"] { background: #fff !important; }
+.export-sheet.bw .seat .chip[data-tone="1"] { background: #000 !important; }
+.legend-swatch.tone-0 { background: #f1f1f1; border: 2px solid #000; }
+.legend-swatch.tone-1 { background: #262626; border: 2px solid #000; }
+.legend-swatch.tone-2 { background: #b5b5b5; border: 2px solid #000; }
+.export-sheet.bw .legend-swatch.tone-0 { background: #fff; }
+.export-sheet.bw .legend-swatch.tone-1 { background: #000; }
+.export-sheet.bw .legend-swatch.tone-2 { background: repeating-linear-gradient(45deg, #fff 0 4px, #000 4px 5px); }

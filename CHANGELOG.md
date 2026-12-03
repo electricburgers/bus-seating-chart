@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.71.0] - 2026-12-03
+
+### Added
+- School tones for Grayscale and Black and white. Schools are told apart by seat tone: the first school (A to Z) is light, the second is dark with white text, the third is mid-gray (striped in Black and white). It shows on the phone chart, the Students list, and the PDF and JPEG, and the PDF legend lists each school with a matching swatch.
+
+### Changed
+- The phone chart now follows the Color setting under Export options. Choose Color to see the school hues again.
+
 ## [0.70.1] - 2026-12-03
 
 ### Changed
