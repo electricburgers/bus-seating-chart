@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.74.0] - 2026-12-03
+
+### Added
+- School level field in the route header. It prints in bold caps at the top of the PDF and JPEG, with almost no padding, and a "School type (top of PDF)" size slider (14 to 48 px, default 24) under Text and labels.
+
+### Changed
+- Gray labels on the exported chart (seat IDs, column heads, row numbers) are now black.
+
 ## [0.73.1] - 2026-12-03
 
 ### Changed
