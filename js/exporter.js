@@ -128,7 +128,14 @@
     return data;
   }
 
-  var api = { toGrayscale: toGrayscale, CSV_COLUMNS: CSV_COLUMNS, buildFilename: buildFilename, formatSeat: formatSeat, headerLines: headerLines, shiftLabel: shiftLabel, seatLabels: seatLabels,
+  // How a row looks in a shrunk export. A row with a student, or a wheelchair row, keeps its full height. Any other row
+  // shrinks to a strip, and keeps its car seat and harness marks (marks: true) when a seat in it has one.
+  function rowShrink(hasStudent, hasMarks, isWheelchairRow) {
+    if (hasStudent || isWheelchairRow) return { shrink: false, marks: false };
+    return { shrink: true, marks: !!hasMarks };
+  }
+
+  var api = { rowShrink: rowShrink, toGrayscale: toGrayscale, CSV_COLUMNS: CSV_COLUMNS, buildFilename: buildFilename, formatSeat: formatSeat, headerLines: headerLines, shiftLabel: shiftLabel, seatLabels: seatLabels,
     csvRows: csvRows, toCsv: toCsv, describeFeatures: describeFeatures, changeTableRows: changeTableRows };
   root.BusApp = root.BusApp || {};
   root.BusApp.exporter = api;

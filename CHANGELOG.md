@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.75.1] - 2026-12-03
+
+### Changed
+- Marks in shrunk rows now use the small badges look only, and the "Marks in shrunk rows" option is removed.
+
+### Fixed
+- Car seat and harness symbols were missing in the PDF, JPEG and Preview export (only an empty ring showed). The white halo around each badge is gone from the export.
+
 ## [0.75.0] - 2026-12-03
 
 ### Added

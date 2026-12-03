@@ -109,3 +109,21 @@ test('Both shows as "Both AM/PM" in the route line, AM and PM are unchanged', ()
   assert.ok(X.headerLines({ routeName: 'N', shift: 'AM', exportDate: 'd' }).route.endsWith('(AM)'));
   assert.strictEqual(X.shiftLabel(''), '');
 });
+
+test('rowShrink: a row with a student or a wheelchair row never shrinks', () => {
+  assert.deepStrictEqual(X.rowShrink(true, false, false), { shrink: false, marks: false });
+  assert.deepStrictEqual(X.rowShrink(true, true, false), { shrink: false, marks: false });
+  assert.deepStrictEqual(X.rowShrink(false, false, true), { shrink: false, marks: false });
+});
+
+test('rowShrink: an empty row shrinks, and keeps its car seat and harness marks when it has any', () => {
+  assert.deepStrictEqual(X.rowShrink(false, false, false), { shrink: true, marks: false });
+  assert.deepStrictEqual(X.rowShrink(false, true, false), { shrink: true, marks: true });
+});
+
+test('export stylesheet keeps marks visible in shrunk rows and drops the badge halo the capture library paints wrong', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../css/styles.css'), 'utf8');
+  assert.match(css, /\.export-sheet \.feature \{ box-shadow: none; \}/);
+  assert.match(css, /\.export-sheet \.bench\.empty-row\.has-marks \.features \{ display: flex;/);
+  assert.match(css, /\.export-sheet \.bench\.empty-row \.features \{ display: none; \}/);
+});
