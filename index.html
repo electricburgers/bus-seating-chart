@@ -20,7 +20,7 @@
     <div id="route-fields" class="route-fields">
       <label>Route name <input id="route-name" type="text" autocomplete="off"></label>
       <label>Route # <input id="route-number" type="text" autocomplete="off" size="6"></label>
-      <label>Run <select id="route-shift"><option value="">(choose)</option><option value="AM">AM</option><option value="PM">PM</option><option value="Both">Both</option></select></label>
+      <label>Run <select id="route-shift"><option value="">(choose)</option><option value="AM">AM</option><option value="PM">PM</option><option value="Both">Both AM/PM</option></select></label>
       <label>Driver <input id="driver-name" type="text" autocomplete="off"></label>
       <label>Aide <input id="aide-name" type="text" autocomplete="off"></label>
       <label>Your name <input id="prepared-by" type="text" autocomplete="off"></label>
@@ -187,7 +187,7 @@
           <label class="file-btn">Load saved JSON <input id="onb-json" type="file" accept=".json,application/json"></label>
         </div>
       </section>
-      <details id="legend" class="legend">
+      <details id="legend" class="legend" open>
         <summary>Legend: badges and colors</summary>
         <ul>
           <li><span class="feature on" aria-hidden="true">&#9733;</span> Car seat: this seat has a 5-star belt.</li>
@@ -217,6 +217,7 @@
         <button id="label-add" type="button">Add</button>
         <span class="hint">Drag a label to move it, drag its corner to resize, double-click to rename, x to delete.</span>
       </div>
+      <p id="seat-summary" class="seat-summary" aria-live="polite"></p>
       <div id="views" class="views"></div>
 
       <section class="changelog">
@@ -231,10 +232,11 @@
           <label class="inline"><input id="pdf-before" type="checkbox"> Include Before chart</label>
           <label class="inline"><input id="export-frame" type="checkbox"> Yellow bus frame</label>
           <label class="inline"><input id="export-stops" type="checkbox" checked> Show stop numbers</label>
+          <label class="inline"><input id="export-seatnums" type="checkbox" checked> Show seat numbers</label>
           <label class="inline"><input id="export-middle" type="checkbox"> Show middle names</label>
           <label class="inline"><input id="export-legend" type="checkbox" checked> Show legend</label>
           <label class="inline"><input id="export-shrink" type="checkbox" checked> Shrink empty rows</label>
-          <label class="inline"><input id="export-firstonly" type="checkbox"> First names only (last initial if two match)</label>
+          <label class="inline"><input id="export-firstonly" type="checkbox" checked> First names only (last initial if two match)</label>
           <label class="inline"><input id="export-initial" type="checkbox"> First name + last initial for all students</label>
           <button id="export-jpeg" type="button">JPEG</button>
           <button id="export-csv" type="button">CSV</button>

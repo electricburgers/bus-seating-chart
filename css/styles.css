@@ -519,3 +519,18 @@ button, summary, select, .seat, .chip { touch-action: manipulation; }
 .label-bar input[type="text"] { min-width: 9em; font-size: 16px; }
 .label-bar .hint { flex-basis: 100%; }
 .label-bar[hidden] { display: none; }
+
+/* Seat sheet search and picker, Not riding, seat summary */
+.sheet-picker { margin: 8px 0; }
+.sheet-picker > summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.sheet-search { width: 100%; box-sizing: border-box; min-height: 44px; padding: 6px 10px; font-size: 16px; color: var(--text); background: var(--seat); border: 1px solid var(--line2); border-radius: 8px; }
+.sheet-pick { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; }
+.sheet-pick[hidden] { display: none; }
+.sheet-pick-tag { flex: none; font-size: 12px; color: var(--muted); }
+.sheet-pick.is-seated .sheet-pick-tag { font-weight: 700; }
+.sheet-checks-row { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.sheet-checks-row input { width: 22px; height: 22px; }
+.not-riding-toggle { display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; }
+.pool-item.not-riding .chip { opacity: .5; cursor: default; }
+.seat-summary { margin: 4px 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.seat-summary[hidden] { display: none; }

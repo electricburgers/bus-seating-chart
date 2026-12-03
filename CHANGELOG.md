@@ -17,6 +17,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.70.0] - 2026-12-03
+
+### Added
+- Seat sheet search. Tap a seat on the phone and type to find a student. The list shows who is already seated and their seat code ("Seated · 4B").
+- Swap from the seat sheet. On a filled seat, open "Swap with another student" and pick anyone; seated students trade seats.
+- Not riding. A checkbox on each student (in the Students list and the seat sheet) takes them out of their seat and hides them from the seat choices. They stay in the list, dimmed.
+- A line above the chart counts students seated, still to seat, and not riding.
+- New "Show seat numbers" export option (on by default).
+
+### Changed
+- "First names only" is on by default, and the legend on the page starts open.
+- The run "Both" now reads "Both AM/PM".
+
 ## [0.69.0] - 2026-12-01
 
 ### Added

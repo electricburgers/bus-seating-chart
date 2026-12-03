@@ -3,6 +3,7 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.70.0', added: [ 'Search and swap from the seat sheet, with who is seated and their seat code.', 'A Not riding checkbox for students.', 'A seated and to-seat count above the chart.' ], changed: [ 'First names only and the legend are on by default.', 'Run "Both" now reads "Both AM/PM".' ] },
     {
     version: '0.69.0',
     added: [
@@ -14,7 +15,6 @@
     ]
   },
   { version: '0.68.0', added: [ 'In Stops, move a student into another existing stop. If their old stop is left empty, later stops close the gap.' ], changed: [] },
-    { version: '0.67.0', added: [ 'In Stops, give a student their own stop: they get the next number and later stops shift up to make room.' ], changed: [] },
 ];
 
 

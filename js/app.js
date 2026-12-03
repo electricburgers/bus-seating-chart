@@ -32,7 +32,7 @@
   var theme = Store.loadTheme(storage());
   // Look settings a bus template remembers: key -> function(value) that applies and saves it. Filled in below.
   var viewApply = {};
-  var VIEW_CHECKS = ['export-middle', 'export-stops', 'export-shrink', 'export-firstonly', 'export-initial', 'export-legend', 'export-frame'];
+  var VIEW_CHECKS = ['export-seatnums', 'export-middle', 'export-stops', 'export-shrink', 'export-firstonly', 'export-initial', 'export-legend', 'export-frame'];
   function viewSnapshot() {
     var v = {};
     Object.keys(viewApply).forEach(function (k) {
@@ -243,7 +243,19 @@
     updateTabCounts();
     $('zoom-bar').hidden = view === 'pdf';
     $('label-bar').hidden = view === 'pdf' || view === 'before';
+    updateSeatSummary();
     if (sheetSeat) renderSeatSheet();
+  }
+
+  // One line above the chart: how many are seated, still need a seat, or are not riding.
+  function updateSeatSummary() {
+    var riding = activeStudents().filter(function (s) { return !s.notRiding; });
+    var seatIdx = Roster.seatIndex(chart.roster);
+    var seated = riding.filter(function (s) { return seatIdx[s.id] !== undefined; }).length;
+    var off = activeStudents().length - riding.length;
+    var el = $('seat-summary');
+    el.hidden = view === 'pdf' || !activeStudents().length;
+    el.textContent = seated + ' seated \u00B7 ' + (riding.length - seated) + ' to seat' + (off ? ' \u00B7 ' + off + ' not riding' : '');
   }
 
   // ---- chart labels (High School, Middle, Elementary) ----
@@ -371,7 +383,7 @@
   // ---- phone header: route details fold into one line ----
 
   function updateRouteSummary() {
-    var parts = [chart.routeName, chart.routeNumber ? '#' + chart.routeNumber : '', chart.shift, chart.driver].filter(function (p) { return p && String(p).trim(); });
+    var parts = [chart.routeName, chart.routeNumber ? '#' + chart.routeNumber : '', Exp.shiftLabel(chart.shift), chart.driver].filter(function (p) { return p && String(p).trim(); });
     var btn = $('route-toggle');
     btn.textContent = '';
     btn.appendChild(UI.h('span', { 'class': 'route-summary', text: parts.length ? parts.join(' \u00B7 ') : 'Route details (tap to add)' }));
@@ -401,6 +413,11 @@
       if (seat && seat.focus) seat.focus();
     }
   }
+  // Short seat code for lists ("4B"), the same one printed on the seat in the chart.
+  function seatCode(seatId) {
+    var code = Exp.seatLabels(chart.layout)[seatId];
+    return code || Exp.formatSeat(seatId, chart.layout);
+  }
   function renderSeatSheet() {
     var sheet = $('seat-sheet');
     var spot = Layout.getSeats(chart.layout).concat(Layout.getWheelchairSpots(chart.layout)).some(function (x) { return x.id === sheetSeat; });
@@ -408,8 +425,16 @@
     var people = byId(), studentId = chart.roster[sheetSeat];
     var student = studentId !== undefined ? people[studentId] : null;
     var warn = student ? (Needs.getWarnings(chart.roster, needsById(), chart.features)[student.id] || []) : [];
-    var unseated = Roster.unseated(chart.roster, activeStudents().map(function (x) { return x.id; })).map(function (id) { return people[id]; })
-      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    // Everyone who rides, except the person already in this seat. Unseated first, then seated ones tagged with their seat.
+    var seatIdx = Roster.seatIndex(chart.roster);
+    var pickList = activeStudents().filter(function (x) { return !x.notRiding && x.id !== studentId; }).map(function (x) {
+      var o = { id: x.id, name: x.name, school: x.school, search: [x.name, x.nickname, x.school, x.stop].filter(Boolean).join(' ').toLowerCase() };
+      if (seatIdx[x.id] !== undefined) o.seatLabel = seatCode(seatIdx[x.id]);
+      return o;
+    }).sort(function (a, b) {
+      var sa = a.seatLabel !== undefined, sb = b.seatLabel !== undefined;
+      return sa === sb ? a.name.localeCompare(b.name) : (sa ? 1 : -1);
+    });
     // Keep what the person is typing in if a redraw lands while a field is focused.
     var focused = document.activeElement && sheet.contains(document.activeElement) ? document.activeElement : null;
     if (focused && /^(INPUT|TEXTAREA)$/.test(focused.tagName) && focused.type !== 'checkbox') return;
@@ -417,7 +442,7 @@
     sheet.textContent = '';
     UI.renderSeatSheet({
       seatId: sheetSeat, seatLabel: Exp.formatSeat(sheetSeat, chart.layout), student: student, isWheelchair: Roster.isWheelchairSpot(sheetSeat),
-      features: chart.features[sheetSeat] || {}, unseated: unseated, warning: warn.length ? warn.map(Needs.describe).join('; ') : ''
+      features: chart.features[sheetSeat] || {}, people: pickList, warning: warn.length ? warn.map(Needs.describe).join('; ') : ''
     }).forEach(function (n) { sheet.appendChild(n); });
     sheet.scrollTop = scroll;
     sheet.hidden = false;
@@ -670,6 +695,7 @@
     // Stop number badges are left off the PDF and JPEG when "Show stop numbers" is unchecked (the legend drops its stop line too).
     var showStops = $('export-stops').checked;
     if (!showStops) Array.prototype.forEach.call(busFig.querySelectorAll('.chip-stop'), function (n) { n.remove(); });
+    if (!$('export-seatnums').checked) Array.prototype.forEach.call(busFig.querySelectorAll('.seat-label'), function (n) { n.remove(); });
     if ($('export-middle').checked) Array.prototype.forEach.call(busFig.querySelectorAll('.seat .chip-name'), function (n) { n.setAttribute('data-show-middle', '1'); });
     var showLegend = $('export-legend').checked;
     var legend = showLegend ? exportLegend(roster, features, ctx, $('opt-color').value) : null;
@@ -1009,11 +1035,24 @@
       onPick: function () { buzz(12); if (tabsActive() && tab !== 'bus') setTab('bus'); },
       onHover: showGhost,
       onLift: showFits, onRelease: clearFits, isPaused: function () { return swapMode; },
-      onDropSeat: function (studentId, seatId) { guard(function () { chart.roster = Roster.place(chart.roster, chart.layout, studentId, seatId); commit(); buzzPlaced(studentId); }); },
+      onDropSeat: function (studentId, seatId) { guard(function () { if (byId()[studentId] && byId()[studentId].notRiding) throw new Error('That student is marked Not riding.'); chart.roster = Roster.place(chart.roster, chart.layout, studentId, seatId); commit(); buzzPlaced(studentId); }); },
       onDropPool: function (studentId) { chart.roster = Roster.unassign(chart.roster, studentId); commit(); buzz(12); }
     });
 
     $('seat-sheet-backdrop').addEventListener('click', function () { closeSeatSheet(true); });
+    // Search box in the seat sheet: hide rows that do not match every typed word (no redraw, so the keyboard stays up).
+    $('seat-sheet').addEventListener('input', function (e) {
+      if (!e.target.hasAttribute || !e.target.hasAttribute('data-sheet-search')) return;
+      var words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0, sheet = $('seat-sheet');
+      Array.prototype.forEach.call(sheet.querySelectorAll('[data-sheet-place]'), function (b) {
+        var hay = b.getAttribute('data-search') || '';
+        var ok = words.every(function (w) { return hay.indexOf(w) !== -1; });
+        b.hidden = !ok;
+        if (ok) shown++;
+      });
+      var none = sheet.querySelector('[data-sheet-nomatch]');
+      if (none) none.hidden = shown > 0;
+    });
     $('seat-sheet').addEventListener('click', function (e) {
       var place = e.target.closest && e.target.closest('button[data-sheet-place]');
       if (place) {
@@ -1115,6 +1154,19 @@
           if (stop) next.stop = stop; else delete next.stop;
           return next;
         });
+        commit();
+        return;
+      }
+      var nr = e.target.getAttribute && e.target.getAttribute('data-not-riding');
+      if (nr) {
+        var off = e.target.checked;
+        chart.students = chart.students.map(function (s) {
+          if (s.id !== nr) return s;
+          var next = Object.assign({}, s);
+          if (off) next.notRiding = true; else delete next.notRiding;
+          return next;
+        });
+        if (off) chart.roster = Roster.unassign(chart.roster, nr);
         commit();
         return;
       }
@@ -1386,7 +1438,7 @@
   setupStopPick('door-col', 'data-door-col', 'busDoorCol', ['aisle', 'A', 'B', 'C', 'D'], 'aisle');
 
   // PDF view shows the export options live, so redraw it when one changes.
-  ['opt-color', 'pdf-before', 'export-frame', 'export-stops', 'export-middle', 'export-legend', 'export-shrink', 'export-firstonly', 'export-initial', 'export-date'].forEach(function (id) {
+  ['opt-color', 'pdf-before', 'export-frame', 'export-stops', 'export-seatnums', 'export-middle', 'export-legend', 'export-shrink', 'export-firstonly', 'export-initial', 'export-date'].forEach(function (id) {
     var el = $(id);
     if (el) el.addEventListener('change', function () { if (view === 'pdf') render(); });
   });

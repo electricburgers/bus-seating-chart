@@ -44,11 +44,14 @@
     return 'Row ' + m[1] + ', ' + m[2] + ' side, seat ' + m[3];
   }
 
+  // The stored value stays 'Both' (older saves); people see 'Both AM/PM'.
+  function shiftLabel(shift) { return shift === 'Both' ? 'Both AM/PM' : String(shift || ''); }
+
   function headerLines(info) {
     return {
       route: 'Route: ' + (String(info.routeName || '').trim() || '(no route name)') +
         (String(info.routeNumber || '').trim() ? ' #' + String(info.routeNumber).trim() : '') +
-        (info.shift ? ' (' + info.shift + ')' : ''),
+        (info.shift ? ' (' + shiftLabel(info.shift) + ')' : ''),
       driver: 'Driver: ' + (String(info.driver || '').trim() || '(none)'),
       aide: 'Aide: ' + (String(info.aide || '').trim() || '(none)'),
       notes: String(info.notes || '').trim(),
@@ -124,7 +127,7 @@
     return data;
   }
 
-  var api = { toGrayscale: toGrayscale, CSV_COLUMNS: CSV_COLUMNS, buildFilename: buildFilename, formatSeat: formatSeat, headerLines: headerLines,
+  var api = { toGrayscale: toGrayscale, CSV_COLUMNS: CSV_COLUMNS, buildFilename: buildFilename, formatSeat: formatSeat, headerLines: headerLines, shiftLabel: shiftLabel, seatLabels: seatLabels,
     csvRows: csvRows, toCsv: toCsv, describeFeatures: describeFeatures, changeTableRows: changeTableRows };
   root.BusApp = root.BusApp || {};
   root.BusApp.exporter = api;

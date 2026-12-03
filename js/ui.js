@@ -71,7 +71,7 @@
   function studentChip(student, warnings, extraClass) {
     var chip = h('div', {
       'class': 'chip' + (extraClass ? ' ' + extraClass : ''),
-      draggable: 'true', tabindex: '0', role: 'button', 'data-student-id': student.id,
+      draggable: student.notRiding ? false : 'true', tabindex: '0', role: 'button', 'data-student-id': student.id,
       style: schoolStyle(student.school)
     }, [
       h('span', { 'class': 'chip-name', title: student.name, 'data-full-name': student.name, 'data-nickname': student.nickname || false, text: student.name }),
@@ -346,19 +346,43 @@
         ]);
       }));
       var w = warnings[s.id];
-      return h('li', { 'class': 'pool-item' + (seatId !== undefined ? ' seated' : '') }, [
+      return h('li', { 'class': 'pool-item' + (seatId !== undefined ? ' seated' : '') + (s.notRiding ? ' not-riding' : '') }, [
         studentChip(s, w),
+        s.notRiding ? h('div', { 'class': 'seat-note', text: 'Not riding: hidden from seat choices' }) : null,
         seatId !== undefined ? h('div', { 'class': 'seat-note', text: E.formatSeat(seatId, chart.layout) }) : null,
         w ? h('div', { 'class': 'warn-note', text: warningText(w) }) : null,
         h('label', { 'class': 'nickname-edit' }, ['Preferred name ', h('input', { type: 'text', 'class': 'nickname-input', 'data-nickname': s.id, value: s.nickname || '', placeholder: 'Nickname' })]),
         h('label', { 'class': 'nickname-edit' }, ['Stop number ', h('input', { type: 'text', 'class': 'nickname-input', maxlength: '3', size: '4', 'data-stop': s.id, value: s.stop || '', placeholder: '#' })]),
         needs,
+        h('label', { 'class': 'not-riding-toggle' }, [h('input', { type: 'checkbox', 'data-not-riding': s.id, checked: !!s.notRiding }), ' Not riding']),
         h('button', { type: 'button', 'class': 'danger delete-student', 'data-delete-student': s.id, 'aria-label': 'Delete ' + s.name, text: 'Delete student' })
       ]);
     });
   }
 
-  // Contents of the phone seat sheet. c = { seatId, seatLabel, student (or null), isWheelchair, features, unseated, warning }.
+  // Search box and list of riding students for the seat sheet. Each row says whether the person is already seated and where.
+  // Picking someone who is seated swaps them with this seat's student (Roster.place does the swap). app.js filters the rows
+  // as you type by hiding them (data-search holds the lowercased text), so the sheet is not redrawn while the keyboard is up.
+  function sheetPicker(c, occupied) {
+    var rows = c.people.map(function (p) {
+      var seated = p.seatLabel !== undefined;
+      return h('button', { type: 'button', 'class': 'sheet-pick' + (seated ? ' is-seated' : ''), 'data-sheet-place': p.id, 'data-search': p.search },
+        [h('span', { 'class': 'sheet-pick-name', text: p.name + (p.school ? ' (' + p.school + ')' : '') }),
+         h('span', { 'class': 'sheet-pick-tag', text: seated ? 'Seated \u00B7 ' + p.seatLabel : 'Not seated' })]);
+    });
+    var body = [
+      h('input', { type: 'search', 'class': 'sheet-search', 'data-sheet-search': '1', placeholder: 'Search students', 'aria-label': 'Search students', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search' }),
+      h('p', { 'class': 'hint', 'data-sheet-nomatch': '1', hidden: true, text: 'No students match.' }),
+      h('div', { 'class': 'sheet-list' }, rows)
+    ];
+    var hint = occupied ? 'Pick a student to swap with ' + c.student.name + '. Seated students trade seats.' : 'Tap a student to put them in this seat. Seated students move here.';
+    body.unshift(h('p', { 'class': 'hint', text: c.people.length ? hint : 'No students are riding.' }));
+    return occupied
+      ? h('details', { 'class': 'sheet-picker' }, [h('summary', { text: 'Swap with another student' })].concat(body))
+      : h('div', { 'class': 'sheet-picker' }, body);
+  }
+
+  // Contents of the phone seat sheet. c = { seatId, seatLabel, student (or null), isWheelchair, features, people, warning }; people = riding students [{ id, name, school, search, seatLabel? }].
   // The fields reuse the data-nickname, data-stop, data-need and data-feature hooks, so app.js's existing change and
   // click handlers save them. Buttons use data-sheet-action (move, pool, close) and data-sheet-place (student id).
   function renderSeatSheet(c) {
@@ -380,14 +404,9 @@
       kids.push(h('div', { 'class': 'sheet-checks' }, NEED_LABELS.map(function (n) {
         return h('label', {}, [h('input', { type: 'checkbox', 'data-need': n.key, 'data-student-id': st.id, checked: !!(st.needs && st.needs[n.key]) }), ' ' + n.label]);
       })));
-    } else if (!c.isWheelchair || c.unseated.length) {
-      kids.push(h('p', { 'class': 'hint', text: c.unseated.length ? 'Tap a student to put them in this seat.' : 'Everyone is seated.' }));
-      if (c.unseated.length) {
-        kids.push(h('div', { 'class': 'sheet-list' }, c.unseated.map(function (u) {
-          return h('button', { type: 'button', 'data-sheet-place': u.id, text: u.name + (u.school ? ' (' + u.school + ')' : '') });
-        })));
-      }
+      kids.push(h('label', { 'class': 'sheet-checks-row' }, [h('input', { type: 'checkbox', 'data-not-riding': st.id }), ' Not riding (take out of this seat)']));
     }
+    if (!c.isWheelchair || c.people.length) kids.push(sheetPicker(c, !!st));
     if (!c.isWheelchair) {
       kids.push(h('div', { 'class': 'sheet-features' }, FEATURE_BUTTONS.map(function (f) {
         var on = !!c.features[f.key];
