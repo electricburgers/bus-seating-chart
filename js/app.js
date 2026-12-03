@@ -1054,6 +1054,29 @@
 
     $('route-toggle').addEventListener('click', function () { routeOpen = !routeOpen; updateRouteSummary(); });
 
+    // Small panel tools: collapse or expand every side panel, and grow or shrink the stops and students lists.
+    var side = document.querySelector('.side-panel');
+    var panelsBtn = $('panels-toggle'), growBtn = $('lists-grow');
+    function topPanels() { return Array.prototype.slice.call(side.querySelectorAll('.students-box, .sub-box')); }
+    function syncPanelsBtn() {
+      var anyOpen = topPanels().some(function (d) { return d.open; });
+      panelsBtn.innerHTML = anyOpen ? '&#9650; Collapse all' : '&#9660; Expand all';
+      panelsBtn.setAttribute('aria-label', anyOpen ? 'Collapse all panels' : 'Expand all panels');
+    }
+    panelsBtn.addEventListener('click', function () {
+      var open = !topPanels().some(function (d) { return d.open; });
+      topPanels().forEach(function (d) { if (d.classList.contains('students-box') || !open) d.open = open; });
+      syncPanelsBtn();
+    });
+    topPanels().forEach(function (d) { d.addEventListener('toggle', syncPanelsBtn); });
+    growBtn.addEventListener('click', function () {
+      var grown = side.classList.toggle('lists-grown');
+      growBtn.setAttribute('aria-pressed', grown ? 'true' : 'false');
+      growBtn.innerHTML = grown ? '&#8645; Shrink lists' : '&#8645; Grow lists';
+      growBtn.setAttribute('aria-label', grown ? 'Shrink the stops and students lists' : 'Grow the stops and students lists');
+    });
+    syncPanelsBtn();
+
     var dd = B.dragdrop.attach(document, {
       onMessage: function (m) { notify(m); },
       onTapSeat: function (seatId) { if (!isPhone()) return false; openSeatSheet(seatId); return true; },

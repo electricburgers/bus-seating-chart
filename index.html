@@ -48,6 +48,10 @@
 
   <main id="main-area" class="layout">
     <aside class="side-panel">
+      <div class="panel-tools" role="group" aria-label="Panel size">
+        <button type="button" id="panels-toggle" class="mini-btn" aria-label="Collapse all panels">&#9650; Collapse all</button>
+        <button type="button" id="lists-grow" class="mini-btn" aria-pressed="false" aria-label="Grow the stops and students lists">&#8645; Grow lists</button>
+      </div>
       <details id="stops-box" class="students-box stops-box" open>
         <summary><span class="students-title">Stops</span> <span id="stop-count" class="count"></span></summary>
         <p class="hint">Drag a stop by its handle, or use the arrows or the position box. Everyone at that stop moves with it and the stop numbers update. To split someone off, open “Give a student their own stop” on a shared stop and pick them: they get the next number and later stops shift up.</p>
