@@ -3,6 +3,7 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.70.1', added: [], changed: [ 'Bigger row numbers between the seat columns, with a narrower aisle strip. New "Aisle row number" size slider.' ] },
     { version: '0.70.0', added: [ 'Search and swap from the seat sheet, with who is seated and their seat code.', 'A Not riding checkbox for students.', 'A seated and to-seat count above the chart.' ], changed: [ 'First names only and the legend are on by default.', 'Run "Both" now reads "Both AM/PM".' ] },
     {
     version: '0.69.0',
@@ -14,7 +15,6 @@
       'Middle names are off the bus chart. A new "Show middle names" export option adds them to the PDF and JPEG.'
     ]
   },
-  { version: '0.68.0', added: [ 'In Stops, move a student into another existing stop. If their old stop is left empty, later stops close the gap.' ], changed: [] },
 ];
 
 

@@ -17,6 +17,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.70.1] - 2026-12-03
+
+### Changed
+- The row numbers between the seat columns are bigger (26 px, was 15 px) and the aisle strip around them is narrower (4 px of space on each side, was 16 px plus a minimum width). The PDF and JPEG match.
+- New "Aisle row number" size slider under Text and labels. "Space around aisle number" now defaults to 4 px.
+
 ## [0.70.0] - 2026-12-03
 
 ### Added

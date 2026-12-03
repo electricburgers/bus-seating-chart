@@ -755,7 +755,7 @@
     if (per0 < 2) return;
     // Text grows with the seats, a bit less than the seat height does, so names, schools and stop marks use the room too.
     var k = 1 + 0.7 * per0 / first;
-    var base = { '--name-size': 14, '--school-size': 14, '--stop-size': 34, '--row-size': 14, '--col-size': 13, '--rownum-size': 18 };
+    var base = { '--name-size': 14, '--school-size': 14, '--stop-size': 34, '--row-size': 14, '--col-size': 13, '--rownum-size': 18, '--aisle-num-size': 26 };
     Object.keys(base).forEach(function (v) {
       var cur = parseFloat(getComputedStyle(sheet).getPropertyValue(v)) || base[v];
       sheet.style.setProperty(v, (cur * k).toFixed(1) + 'px');
@@ -1410,7 +1410,8 @@
   setupSizePick('row-size', '--row-size', 'busRowSize', [12, 22], 14);
   setupSizePick('col-size', '--col-size', 'busColSize', [11, 22], 13);
   setupSizePick('rownum-size', '--rownum-size', 'busRowNumSize', [14, 30], 18);
-  setupSizePick('aisle-pad', '--aisle-pad', 'busAislePad', [0, 60], 16);
+  setupSizePick('aisle-num-size', '--aisle-num-size', 'busAisleNumSize', [14, 40], 26);
+  setupSizePick('aisle-pad', '--aisle-pad', 'busAislePad2', [0, 60], 4);
   setupSizePick('stop-size', '--stop-size', 'busStopSize', [26, 56], 34);
   setupSizePick('stop-num-size', '--stop-num-size', 'busStopNumSize', [40, 70], 50);
   setupSizePick('school-size', '--school-size', 'busSchoolSize', [11, 16], 14);
