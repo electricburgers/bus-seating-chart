@@ -1425,7 +1425,7 @@
     }
     viewApply[key] = function (v) { apply(parseInt(v, 10), true); };
     var saved = fallback;
-    try { saved = parseInt(storage().getItem(key), 10) || fallback; } catch (e) { /* storage unavailable */ }
+    try { saved = Store.readSize(storage().getItem(key), fallback); } catch (e) { /* storage unavailable */ }
     apply(saved, false);
     // Drag shows the new size right away through the CSS variable; the chart is redrawn and saved when the slider is let go.
     sel.addEventListener('input', function () { apply(parseInt(sel.value, 10), false); });

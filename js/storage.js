@@ -203,6 +203,13 @@
   }
 
   function saveTheme(store, theme) { return write(store, THEME_KEY, theme); }
+  // A saved slider size ("0", "34") as a number, or the fallback when nothing usable is saved.
+  // Zero is a real size (the aisle spacing slider goes down to 0), so it must not fall back to the default.
+  function readSize(raw, fallback) {
+    var n = parseInt(raw, 10);
+    return isFinite(n) ? n : fallback;
+  }
+
   function loadTheme(store) {
     var t = read(store, THEME_KEY);
     return t === 'light' || t === 'dark' ? t : 'auto';
@@ -254,7 +261,7 @@
     saveTemplate: saveTemplate, listTemplates: listTemplates, loadTemplate: loadTemplate, deleteTemplate: deleteTemplate,
     templateToJson: templateToJson, templateFromJson: templateFromJson,
     saveDefaultTemplate: saveDefaultTemplate, loadDefaultTemplate: loadDefaultTemplate,
-    saveBackup: saveBackup, loadBackup: loadBackup, saveTheme: saveTheme, loadTheme: loadTheme,
+    saveBackup: saveBackup, loadBackup: loadBackup, saveTheme: saveTheme, loadTheme: loadTheme, readSize: readSize,
     saveAutosave: saveAutosave, loadAutosave: loadAutosave, saveTemplates: saveTemplates, loadTemplates: loadTemplates
   };
   root.BusApp = root.BusApp || {};

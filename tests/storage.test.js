@@ -268,3 +268,11 @@ test('a Not riding student stays flagged after a save and load', () => {
   assert.strictEqual(back.students.find((s) => s.id === 'off').notRiding, true);
   assert.strictEqual(back.students.find((s) => s.id !== 'off').notRiding, undefined);
 });
+
+test('readSize keeps a saved 0 (the aisle spacing slider can be 0) and falls back only when nothing usable is saved', () => {
+  assert.strictEqual(S.readSize('0', 4), 0);
+  assert.strictEqual(S.readSize('34', 26), 34);
+  assert.strictEqual(S.readSize(null, 26), 26);
+  assert.strictEqual(S.readSize('', 26), 26);
+  assert.strictEqual(S.readSize('abc', 4), 4);
+});

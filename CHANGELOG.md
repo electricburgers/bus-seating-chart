@@ -17,6 +17,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.71.1] - 2026-12-03
+
+### Fixed
+- The aisle sliders (Aisle row number, Space around aisle number) now change the chart. The aisle strip had a fixed minimum width, so shrinking the space or the number did nothing, and the "Front" label also held the strip wide.
+- A slider set to 0 (Space around aisle number) is kept after you reload. It used to snap back to the default.
+
+### Changed
+- The "Front" label in the aisle strip is now a small arrow (▲), so the strip can be as narrow as the row numbers.
+
 ## [0.71.0] - 2026-12-03
 
 ### Added
