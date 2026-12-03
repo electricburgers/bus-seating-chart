@@ -103,3 +103,9 @@ test('toGrayscale makes each pixel gray with the same alpha', () => {
   X.toGrayscale(data);
   assert.deepStrictEqual(Array.from(data), [76, 76, 76, 255, 0, 0, 0, 128, 255, 255, 255, 255]);
 });
+
+test('Both shows as "Both AM/PM" in the route line, AM and PM are unchanged', () => {
+  assert.ok(X.headerLines({ routeName: 'N', shift: 'Both', exportDate: 'd' }).route.endsWith('(Both AM/PM)'));
+  assert.ok(X.headerLines({ routeName: 'N', shift: 'AM', exportDate: 'd' }).route.endsWith('(AM)'));
+  assert.strictEqual(X.shiftLabel(''), '');
+});

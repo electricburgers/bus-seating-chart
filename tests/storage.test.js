@@ -260,3 +260,11 @@ test('template import rejects files that are not bus templates', () => {
   assert.throws(() => S.templateFromJson('{"app":"x"}'), /not a bus template/);
   assert.throws(() => S.templateFromJson(JSON.stringify({ kind: 'template', template: { layout: { rows: -5 } } })), /layout/);
 });
+
+test('a Not riding student stays flagged after a save and load', () => {
+  const chart = sampleChart();
+  chart.students = chart.students.concat([{ id: 'off', name: 'Off Bus', school: 'Oak', needs: {}, notRiding: true }]);
+  const back = S.deserialize(S.serialize(chart));
+  assert.strictEqual(back.students.find((s) => s.id === 'off').notRiding, true);
+  assert.strictEqual(back.students.find((s) => s.id !== 'off').notRiding, undefined);
+});
