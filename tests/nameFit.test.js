@@ -67,3 +67,9 @@ test('middle names appear only when asked (PDF option)', () => {
   assert.strictEqual(N.tiers('Mary Jane Watson', 11, 10)[0].text, 'Mary Watson');
   assert.strictEqual(N.tiers('Mary Jane Watson', 11, 10, 'MJ', true)[0].text, 'MJ Watson');
 });
+
+test('firstOnlyLabels uses only the first word of a name with a middle name', () => {
+  const r = N.firstOnlyLabels(['Michael Francis Homer', 'Zoe Kim']);
+  assert.deepStrictEqual(r, [{ first: 'Michael', initial: '' }, { first: 'Zoe', initial: '' }]);
+  assert.deepStrictEqual(N.firstOnlyLabels(['Michael Francis Homer'], true), [{ first: 'Michael', initial: 'H.' }]);
+});

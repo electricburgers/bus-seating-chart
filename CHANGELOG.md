@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.72.1] - 2026-12-03
+
+### Fixed
+- First names only now shows just the first name for students with a middle name ("Michael Francis Homer" shows "Michael", or "Michael H." with last initials on), instead of "Michael Francis".
+
 ## [0.72.0] - 2026-12-03
 
 ### Added
