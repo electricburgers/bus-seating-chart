@@ -91,7 +91,7 @@ label.file-btn input { max-width: 190px; }
 .bus-figure { margin: 0; }
 .bus-figure figcaption { text-align: center; font-weight: 600; margin-bottom: 6px; }
 /* One grid for the whole bus: the driver column and door column are as wide as their widest row (no blank space), and the aisle sits between them. */
-.bus { display: grid; grid-template-columns: max-content minmax(2.4rem, max-content) max-content; justify-content: center; align-items: center; row-gap: 18px; background: var(--panel); border: 3px solid var(--bus-border); border-radius: 28px 28px 10px 10px; padding: 10px 12px; min-width: 330px; }
+.bus { display: grid; grid-template-columns: max-content max-content max-content; justify-content: center; align-items: center; row-gap: 18px; background: var(--panel); border: 3px solid var(--bus-border); border-radius: 28px 28px 10px 10px; padding: 10px 12px; min-width: 330px; }
 .bench { display: contents; }
 .bus.rear-top { border-radius: 10px 10px 28px 28px; }
 .bus.rear-top .rear-exit { margin-top: 0; margin-bottom: 8px; }
@@ -110,7 +110,8 @@ label.file-btn input { max-width: 190px; }
 .marker { padding: 4px 14px; font-size: 18px; font-weight: 700; letter-spacing: .04em; border-radius: 6px; background: var(--marker); text-align: center; }
 .door-marker { background: var(--door); }
 .col-head .marker { box-sizing: border-box; width: 100%; padding: 4px 0; }
-.front-row .aisle { font-size: 13px; font-weight: 600; }
+.front-row .aisle { font-size: 12px; font-weight: 600; padding: 0 2px; } /* a small arrow, so it never holds the aisle strip wide */
+.bus.rear-top .front-row .aisle { transform: rotate(180deg); }
 
 /* Emergency window exit: a red tab beside the seats of its row, stretched to the seat height */
 .window-exit { align-self: stretch; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 42px; padding: 0 4px; font-size: 13px; line-height: 1; font-weight: 700; letter-spacing: .04em; color: #fff; background: #b3261e; border-radius: 4px; }

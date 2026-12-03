@@ -230,7 +230,7 @@
       return h('div', { 'class': 'col-head' }, on ? [markerCell(side === 'driver' ? 'Driver' : 'Door', side + '-marker')] : []);
     }
     var cols = [0, 1].map(function (i) { return slotRow(order, i, most, anyExit, slot); });
-    return h('div', { 'class': 'bench front-row' }, [cols[0], h('div', { 'class': 'aisle', text: 'Front' }), cols[1]]);
+    return h('div', { 'class': 'bench front-row' }, [cols[0], h('div', { 'class': 'aisle', text: '\u25B2', title: 'Front of the bus', 'aria-label': 'Front of the bus' }), cols[1]]);
   }
 
   // Aide's view: rotate the chart half a turn so the rear exit is at the top and the driver and door are at the bottom.
