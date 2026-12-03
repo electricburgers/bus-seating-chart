@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.72.0] - 2026-12-03
+
+### Added
+- "Seat badges" size sliders: one for the 5-star car seat star and one for the harness H.
+
+### Changed
+- The 5-star car seat badge is bigger by default (34 px, was 22 px).
+
 ## [0.71.1] - 2026-12-03
 
 ### Fixed
