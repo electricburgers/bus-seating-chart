@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.73.0] - 2026-12-03
+
+### Added
+- Small "Collapse all / Expand all" and "Grow lists / Shrink lists" buttons above the Stops and Students panels.
+
+### Fixed
+- On phones and narrow screens the Bus, Students and Stops tab buttons no longer sit on top of the Settings menu.
+
 ## [0.72.1] - 2026-12-03
 
 ### Fixed
