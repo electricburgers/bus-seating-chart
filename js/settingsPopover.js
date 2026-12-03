@@ -3,9 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.75.1', added: [], changed: [ 'Fixed: car seat and harness symbols now show in the PDF, JPEG and Preview export, including in shrunk rows.' ] },
     { version: '0.75.0', added: [ 'Marks in shrunk rows option, with three looks for the car seat and harness symbols.' ], changed: [ 'Empty rows with a car seat or harness now shrink too, and keep their symbols.' ] },
     { version: '0.74.0', added: [ 'School level field (Elementary, Middle, High) at the top of the PDF, with a text size slider under Text and labels.' ], changed: [ 'Gray text on the exported chart is now black.' ] },
-    { version: '0.73.1', added: [], changed: [ 'The Change summary page in the PDF is now off by default.' ] },
 ];
 
 
