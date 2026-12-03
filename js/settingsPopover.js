@@ -3,18 +3,9 @@
 
   // The last three releases, newest first. Update with each release (the first entry must match the current version).
   var WHATS_NEW = [
+    { version: '0.71.0', added: [ 'In Grayscale and Black and white, schools are told apart by light, dark and mid seats, on screen and in the PDF and JPEG.' ], changed: [ 'The phone chart follows the Color setting.' ] },
     { version: '0.70.1', added: [], changed: [ 'Bigger row numbers between the seat columns, with a narrower aisle strip. New "Aisle row number" size slider.' ] },
     { version: '0.70.0', added: [ 'Search and swap from the seat sheet, with who is seated and their seat code.', 'A Not riding checkbox for students.', 'A seated and to-seat count above the chart.' ], changed: [ 'First names only and the legend are on by default.', 'Run "Both" now reads "Both AM/PM".' ] },
-    {
-    version: '0.69.0',
-    added: [
-      'Chart labels (High School, Middle, Elementary or your own text) that you drag to place and resize. They show on the PDF and JPEG.'
-    ],
-    changed: [
-      'New "Show stop numbers" export option: turn it off to leave stop numbers off the PDF and JPEG.',
-      'Middle names are off the bus chart. A new "Show middle names" export option adds them to the PDF and JPEG.'
-    ]
-  },
 ];
 
 
