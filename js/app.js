@@ -40,6 +40,7 @@
     });
     VIEW_CHECKS.forEach(function (id) { if ($(id)) v['chk:' + id] = $(id).checked ? '1' : '0'; });
     if ($('opt-color')) v['sel:opt-color'] = $('opt-color').value;
+    if ($('export-marks')) v['sel:export-marks'] = $('export-marks').value;
     return v;
   }
   function applyView(v) {
@@ -47,6 +48,7 @@
       if (viewApply[k]) viewApply[k](String(v[k]));
       else if (k.indexOf('chk:') === 0 && $(k.slice(4))) $(k.slice(4)).checked = v[k] === '1';
       else if (k === 'sel:opt-color' && $('opt-color')) $('opt-color').value = v[k];
+      else if (k === 'sel:export-marks' && $('export-marks')) $('export-marks').value = v[k];
     });
   }
 
@@ -748,9 +750,12 @@
     if (oneSchool) sheet.classList.add('one-school');
     if ($('opt-color').value !== 'color') sheet.classList.add('tight');
     if ($('export-shrink').checked) {
-      // A row with no student and no car seat or harness mark shrinks to a strip that keeps its seat and row IDs.
+      // A row with no student shrinks to a strip that keeps its seat and row IDs. Car seat and harness marks stay visible in it.
+      sheet.classList.add('marks-' + ($('export-marks') ? $('export-marks').value : '1'));
       Array.prototype.forEach.call(sheet.querySelectorAll('.bench[data-row]'), function (b) {
-        if (!b.classList.contains('wc-row') && !b.querySelector('.seat.filled, .feature.on')) b.classList.add('empty-row');
+        if (b.classList.contains('wc-row') || b.querySelector('.seat.filled')) return;
+        b.classList.add('empty-row');
+        if (b.querySelector('.feature.on')) b.classList.add('has-marks');
       });
     }
     // The capture library copies the sheet into a fresh document that has none of the page's root settings (text sizes,
@@ -1493,7 +1498,7 @@
   setupStopPick('door-col', 'data-door-col', 'busDoorCol', ['aisle', 'A', 'B', 'C', 'D'], 'aisle');
 
   // PDF view shows the export options live, so redraw it when one changes.
-  ['opt-color', 'pdf-before', 'export-frame', 'export-stops', 'export-seatnums', 'export-middle', 'export-legend', 'export-shrink', 'export-firstonly', 'export-initial', 'export-date'].forEach(function (id) {
+  ['opt-color', 'pdf-before', 'export-frame', 'export-stops', 'export-seatnums', 'export-middle', 'export-legend', 'export-shrink', 'export-marks', 'export-firstonly', 'export-initial', 'export-date'].forEach(function (id) {
     var el = $(id);
     if (el) el.addEventListener('change', function () { if (view === 'pdf' || id === 'opt-color') render(); });
   });

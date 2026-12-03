@@ -17,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 - Settings button with a popover showing version number, build date and build time.
 - Auto-save in the browser, bus templates, GitHub Pages deployment.
 
+## [0.75.0] - 2026-12-03
+
+### Added
+- "Marks in shrunk rows" option with three looks for the car seat and harness symbols: small badges, badges on the seat edge, or plain symbols.
+
+### Changed
+- Empty rows with a car seat or harness now shrink with the other empty rows and keep their symbols.
+
 ## [0.74.0] - 2026-12-03
 
 ### Added
